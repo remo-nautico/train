@@ -2,3671 +2,503 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Remo</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MateClub">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MateClub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Concepto: tienda oscura de carácter editorial. Hero tipográfico, carruseles por categoría con tarjetas de color, secciones crema para respirar. */
 :root{
-    --bg:#f6f1e8;
-    --bg-soft:#faf7f1;
-    --panel:#ffffff;
-    --border:#e7ddc9;
-    --border-soft:#efe8d9;
-    --text:#2b2620;
-    --text-muted:#8a7f6c;
-    --text-faint:#b3a892;
-    --accent:#c1793c;
-    --accent-dark:#9c5f2c;
-    --accent-soft:#f3e3d2;
-    --danger:#b3432e;
-    --danger-soft:#f6e2dc;
-    --shadow:0 6px 20px rgba(90,70,30,.08);
-    --shadow-sm:0 2px 8px rgba(90,70,30,.06);
-}
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Inter', Arial, Helvetica, sans-serif;
-}
-
-h1,h2,h3,.sectionTitle,header,.mastLogo{
-    font-family:'Poppins', Arial, Helvetica, sans-serif;
-}
-
-body{
-    background:var(--bg);
-}
-
-.app{
-    max-width:430px;
-    margin:auto;
-    background:var(--panel);
-    height:100vh;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    position:relative;
-    overflow:hidden;
-}
-
-.content{
-    display:flex;
-    flex-direction:column;
-    flex:1;
-    min-width:0;
-    min-height:0;
-}
-
-header{
-    padding:22px 20px 20px;
-    text-align:center;
-    font-size:26px;
-    font-weight:700;
-    letter-spacing:.02em;
-    color:var(--text);
-    border-bottom:1px solid var(--border-soft);
-    background:linear-gradient(180deg,var(--bg-soft),var(--panel));
-}
-
-header .headSub{
-    display:block;
-    font-family:'Inter',sans-serif;
-    font-size:10px;
-    font-weight:600;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    color:var(--accent);
-    margin-top:4px;
-}
-
-/* PAGINAS */
-
-.page{
-    display:none;
-    padding:18px;
-    padding-bottom:90px;
-    flex:1;
-    min-height:0;
-    overflow:auto;
-    -webkit-overflow-scrolling:touch;
-}
-
-.page.active{
-    display:block;
-}
-
-/* ---------- HOME ---------- */
-
-.stats{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:10px;
-    margin-bottom:18px;
-}
-
-.card{
-    background:var(--bg-soft);
-    border:1px solid var(--border-soft);
-    border-radius:14px;
-    padding:16px 15px;
-    text-align:center;
-    box-shadow:var(--shadow-sm);
-}
-
-.card h3{
-    font-size:11px;
-    font-weight:600;
-    text-transform:uppercase;
-    letter-spacing:.06em;
-    color:var(--text-muted);
-    margin-bottom:8px;
-}
-
-.card p{
-    font-family:'Poppins',sans-serif;
-    font-size:22px;
-    font-weight:700;
-    color:var(--text);
-}
-
-.statCard{
-    position:relative;
-    text-align:left;
-    padding-top:14px;
-}
-
-.statCard h3{margin-bottom:9px;}
-
-.cardIcon{
-    width:28px;
-    height:28px;
-    border-radius:9px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:13px;
-    margin-bottom:9px;
-}
-
-.statCard.c-dist .cardIcon{background:var(--accent-soft);color:var(--accent-dark);}
-.statCard.c-sessions .cardIcon{background:#e2edec;color:#294a4a;}
-.statCard.c-split .cardIcon{background:#e9f0e0;color:#4d6b38;}
-.statCard.c-best .cardIcon{background:#f6e2dc;color:#8a3320;}
-
-.graph{
-    border-radius:18px;
-    border:1px solid var(--border-soft);
-    background:var(--bg-soft);
-    padding:16px;
-    margin-bottom:20px;
-    color:var(--text-muted);
-    box-shadow:var(--shadow-sm);
-}
-
-.graphHead{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    margin-bottom:12px;
-}
-
-.graph .graphTitle{
-    font-family:'Poppins',sans-serif;
-    font-size:13px;
-    font-weight:600;
-    color:var(--text);
-    flex:1;
-    min-width:0;
-}
-
-.graph select{
-    flex-shrink:0;
-    width:auto;
-    max-width:46%;
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:9px;
-    padding:7px 10px;
-    font-size:11.5px;
-    color:var(--text);
-}
-
-.graph canvas{
-    max-height:220px;
-}
-
-.bottomCards{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:15px;
-}
-
-.bigCard{
-    height:120px;
-    border-radius:18px;
-    background:linear-gradient(160deg,var(--accent-soft),var(--bg-soft));
-    border:1px solid var(--border-soft);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    text-align:center;
-    font-family:'Poppins',sans-serif;
-    font-weight:600;
-    font-size:16px;
-    color:var(--accent-dark);
-    padding:10px;
-}
-
-/* ---------- TRAIN ---------- */
-
-.sectionTitle{
-    font-family:'Poppins',sans-serif;
-    font-size:21px;
-    font-weight:700;
-    color:var(--text);
-    margin-bottom:16px;
-}
-
-.input{
-    background:var(--bg-soft);
-    border:1px solid var(--border-soft);
-    border-radius:12px;
-    padding:13px 14px;
-    margin-bottom:12px;
-}
-
-.input label{
-    display:block;
-    font-size:10px;
-    font-weight:600;
-    color:var(--text-muted);
-    text-transform:uppercase;
-    letter-spacing:.08em;
-    margin-bottom:4px;
-}
-
-.input input,
-.input select{
-    width:100%;
-    border:none;
-    background:transparent;
-    font-size:15px;
-    font-family:'Inter', Arial, Helvetica, sans-serif;
-    font-weight:500;
-    color:var(--text);
-    outline:none;
-}
-
-.row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-}
-
-.line{
-    height:1px;
-    background:var(--border);
-    margin:20px 0;
-}
-
-/* ---------- NUEVO DISEÑO TRAIN: OPCION 3 ---------- */
-
-.adv-header {
-    font-family: 'Poppins', sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--accent-dark);
-    margin-top: 15px;
-    margin-bottom: 12px;
-    border-bottom: 2px solid var(--border-soft);
-    padding-bottom: 5px;
-}
-
-.adv-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.adv-grid .input {
-    margin-bottom: 0; 
-}
-
-/* Encabezado de la tabla de parciales */
-.adv-table-header {
-    display: grid;
-    grid-template-columns: 0.8fr 1.2fr 1fr 1fr 1fr 0.45fr;
-    gap: 4px;
-    padding: 8px 4px;
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 8px;
-    text-align: center;
-}
-
-.adv-table-header div:first-child { text-align: left; }
-
-/* Filas de parciales */
-.partial {
-    display: grid;
-    grid-template-columns: 0.8fr 1.2fr 1fr 1fr 1fr 0.45fr;
-    gap: 4px;
-    align-items: center;
-    padding: 6px 2px;
-    border-bottom: 1px dashed var(--border-soft);
-}
-
-.partial:last-child {
-    border-bottom: none;
-}
-
-.partial span.tramoLabel {
-    font-family: 'Inter', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
-.partial input {
-    width: 100%;
-    border: 1px solid var(--border-soft);
-    border-radius: 6px;
-    background: var(--bg-soft);
-    padding: 7px 3px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 12px;
-    letter-spacing: .02em;
-    text-align: center;
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.2s, background 0.2s;
-}
-
-.partial input::placeholder {
-    color: var(--text-faint);
-}
-
-.partial input:focus {
-    border-color: var(--accent);
-    background: var(--panel);
-}
-
-.partial button.removeRow {
-    border: none;
-    background: transparent;
-    color: var(--text-faint);
-    font-size: 15px;
-    cursor: pointer;
-}
-
-.partial button.removeRow:hover {
-    color: var(--danger);
-}
-
-.addPartialBtn {
-    width: 100%;
-    border: 1px dashed var(--border);
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-muted);
-    padding: 10px;
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 12px;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: all 0.2s;
-}
-
-.addPartialBtn:hover {
-    border-color: var(--accent);
-    color: var(--accent-dark);
-    background: var(--accent-soft);
-}
-
-/* Zone Detect */
-.zoneDetectRow {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-top: 8px;
-    margin-bottom: 20px;
-}
-#zone-suggestion {
-    font-size:11px;
-    color:var(--text-faint);
-}
-#zone-suggestion.hasSuggestion {
-    color:var(--accent-dark);
-    font-weight:600;
-}
-.zoneApplyBtn {
-    background:var(--accent-soft);
-    color:var(--accent-dark);
-    border:none;
-    border-radius:6px;
-    padding:6px 10px;
-    font-size:11px;
-    font-weight:600;
-    cursor:pointer;
-}
-.zoneApplyBtn:hover {
-    background:var(--accent);
-    color:#fff;
-}
-
-/* botones */
-
-.trainButtons{
-    margin-top:25px;
-    display:flex;
-    justify-content:center;
-    gap:15px;
-}
-
-button{
-    border:none;
-    border-radius:12px;
-    padding:14px 22px;
-    font-family:'Poppins',sans-serif;
-    font-size:15px;
-    font-weight:600;
-    cursor:pointer;
-    transition:transform .12s ease, box-shadow .12s ease;
-}
-
-.ai{
-    background:var(--text);
-    color:var(--bg-soft);
-}
-
-.ai:hover{
-    box-shadow:var(--shadow);
-}
-
-.add{
-    background:var(--accent);
-    color:white;
-}
-
-.add:hover{
-    background:var(--accent-dark);
-    box-shadow:var(--shadow);
-}
-
-button:disabled{
-    opacity:.6;
-    cursor:not-allowed;
-    box-shadow:none !important;
-}
-
-/* ---------- HISTORIAL ---------- */
-
-.filterSelect{
-    width:100%;
-    background:var(--bg-soft);
-    border:1px solid var(--border-soft);
-    border-radius:12px;
-    padding:12px 14px;
-    font-size:14px;
-    margin-bottom:14px;
-    color:var(--text);
-}
-
-.resultCount{
-    font-size:12px;
-    color:var(--text-muted);
-    margin-bottom:10px;
-}
-
-.sessionCard{
-    position:relative;
-    background:var(--panel);
-    border:1px solid var(--border-soft);
-    border-radius:16px;
-    padding:16px 16px 16px 20px;
-    margin-bottom:14px;
-    box-shadow:var(--shadow-sm);
-    overflow:hidden;
-    transition:box-shadow .15s ease;
-}
-
-.sessionCard::before{
-    content:"";
-    position:absolute;
-    left:0;
-    top:0;
-    bottom:0;
-    width:5px;
-    background:var(--cat-color, var(--accent));
-}
-
-.sessionCard:hover{
-    box-shadow:var(--shadow);
-}
-
-.sessionTop{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:10px;
-    margin-bottom:10px;
-}
-
-.sessionDateRow{
-    display:flex;
-    align-items:baseline;
-    gap:8px;
-    flex-wrap:wrap;
-}
-
-.sessionDate{
-    font-size:11px;
-    font-weight:600;
-    letter-spacing:.03em;
-    color:var(--text-muted);
-}
-
-.sessionType{
-    font-family:'Poppins',sans-serif;
-    font-size:16px;
-    font-weight:600;
-    color:var(--text);
-    margin:0 0 7px;
-    line-height:1.25;
-}
-
-.tag{
-    display:inline-block;
-    padding:3px 10px;
-    border-radius:20px;
-    font-size:9px;
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-}
-
-.sessionActions{
-    display:flex;
-    gap:6px;
-    flex-shrink:0;
-}
-
-.sessionHeadRow{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    gap:12px;
-    margin-bottom:14px;
-}
-
-.sessionHeadRow .sessionTypeCol{
-    min-width:0;
-}
-
-.sessionSplitBig{
-    flex-shrink:0;
-    text-align:right;
-    line-height:1;
-}
-
-.sessionSplitBig .val{
-    font-family:'Share Tech Mono',monospace;
-    font-size:24px;
-    font-weight:700;
-    color:var(--cat-color, var(--accent));
-    letter-spacing:.01em;
-}
-
-.sessionSplitBig .unit{
-    display:block;
-    font-size:9px;
-    font-weight:600;
-    color:var(--text-faint);
-    text-transform:uppercase;
-    letter-spacing:.06em;
-    margin-top:3px;
-}
-
-.iconBtn{
-    border:1px solid var(--border-soft);
-    background:var(--bg-soft);
-    color:var(--text-muted);
-    width:32px;
-    height:32px;
-    border-radius:9px;
-    font-size:14px;
-    line-height:1;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:0;
-    transition:background .12s ease, color .12s ease, border-color .12s ease;
-}
-
-.editBtn:hover{
-    background:var(--accent-soft);
-    color:var(--accent-dark);
-    border-color:var(--accent);
-}
-
-.delBtn{
-    border:1px solid var(--border-soft);
-    background:var(--bg-soft);
-    color:var(--text-faint);
-}
-
-.delBtn:hover{
-    background:var(--danger-soft);
-    color:var(--danger);
-    border-color:var(--danger);
-}
-
-.sessionChips{
-    display:flex;
-    flex-wrap:wrap;
-    gap:7px;
-    margin-bottom:12px;
-}
-
-.chip{
-    display:flex;
-    align-items:baseline;
-    gap:5px;
-    background:var(--bg-soft);
-    border:1px solid var(--border-soft);
-    border-radius:20px;
-    padding:6px 12px;
-}
-
-.chip .chipLbl{
-    font-size:9px;
-    font-weight:600;
-    color:var(--text-muted);
-    text-transform:uppercase;
-    letter-spacing:.05em;
-}
-
-.chip .chipVal{
-    font-family:'Share Tech Mono',monospace;
-    font-size:12px;
-    font-weight:600;
-    color:var(--text);
-}
-
-.expandBtn{
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:6px;
-    border:1px dashed var(--border);
-    background:transparent;
-    border-radius:10px;
-    padding:9px;
-    font-family:'Inter',sans-serif;
-    font-size:12px;
-    font-weight:600;
-    letter-spacing:.02em;
-    color:var(--text-muted);
-    cursor:pointer;
-    transition:background .12s ease, border-color .12s ease, color .12s ease;
-}
-
-.expandBtn:hover{
-    border-color:var(--accent);
-    color:var(--accent-dark);
-}
-
-.expandBtn .chev{
-    display:inline-block;
-    transition:transform .2s ease;
-    font-size:10px;
-}
-
-.expandBtn.open{
-    border-style:solid;
-    border-color:var(--text);
-    background:var(--text);
-    color:var(--bg-soft);
-}
-
-.expandBtn.open .chev{
-    transform:rotate(180deg);
-}
-
-.sessionExpand{
-    display:grid;
-    grid-template-rows:0fr;
-    transition:grid-template-rows .22s ease;
-}
-
-.sessionExpand.show{
-    grid-template-rows:1fr;
-}
-
-.sessionExpand > div{
-    overflow:hidden;
-}
-
-.splitDetail{
-    margin-top:10px;
-    background:var(--bg-soft);
-    border:1px solid var(--border-soft);
-    border-radius:12px;
-    padding:10px;
-}
-
-.splitDetailRow{
-    display:grid;
-    grid-template-columns:0.6fr 1.2fr 1fr 1fr 0.8fr;
-    gap:4px;
-    padding:7px 4px;
-    font-family:'Share Tech Mono',monospace;
-    font-size:11px;
-    color:var(--text);
-    border-bottom:1px solid var(--border-soft);
-}
-
-.splitDetailRow:nth-child(even){
-    background:rgba(0,0,0,.015);
-}
-
-.splitDetailRow.total{
-    font-weight:700;
-    background:var(--accent-soft);
-    border-radius:8px;
-    border-bottom:none;
-    color:var(--accent-dark);
-    margin-top:2px;
-}
-
-.splitDetailHeader{
-    display:grid;
-    grid-template-columns:0.6fr 1.2fr 1fr 1fr 0.8fr;
-    gap:4px;
-    padding:0 4px 7px;
-    font-family:'Inter',sans-serif;
-    font-size:9px;
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-    color:var(--text-faint);
-}
-
-.emptyMsg{
-    text-align:center;
-    color:var(--text-faint);
-    font-style:italic;
-    padding:30px 10px;
-    font-size:13px;
-}
-
-/* ---------- SETTINGS ---------- */
-
-.settingsBtn{
-    width:100%;
-    text-align:left;
-    background:var(--bg-soft);
-    border:1px solid var(--border-soft);
-    border-radius:12px;
-    padding:14px;
-    margin-bottom:12px;
-    font-family:'Inter',sans-serif;
-    font-size:14px;
-    font-weight:500;
-    color:var(--text);
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-}
-
-.settingsBtn:hover{
-    background:var(--accent-soft);
-    border-color:var(--accent);
-}
-
-.settingsBtn.danger{
-    color:var(--danger);
-}
-
-.settingsBtn.danger:hover{
-    background:var(--danger-soft);
-    border-color:var(--danger);
-}
-
-.settingsStatus{
-    font-size:12px;
-    color:var(--text-muted);
-    text-align:center;
-    margin-top:6px;
-    margin-bottom:20px;
-}
-
-/* ---------- MODAL / TOAST ---------- */
-
-.overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(30,24,14,.45);
-    z-index:200;
-    align-items:center;
-    justify-content:center;
-}
-
-.overlay.show{
-    display:flex;
-}
-
-.modal{
-    background:var(--panel);
-    border-radius:16px;
-    padding:26px;
-    max-width:320px;
-    width:85%;
-    box-shadow:var(--shadow);
-}
-
-.modal h4{
-    font-family:'Poppins',sans-serif;
-    font-size:17px;
-    color:var(--text);
-    margin-bottom:10px;
-}
-
-.modal p{
-    font-size:13px;
-    color:var(--text-muted);
-    line-height:1.6;
-    margin-bottom:20px;
-}
-
-.modalBtns{
-    display:flex;
-    gap:10px;
-    justify-content:flex-end;
-}
-
-.modalBtns button{
-    padding:10px 16px;
-    font-size:13px;
-}
-
-.modalBtns .cancel{
-    background:var(--bg-soft);
-    color:var(--text);
-}
-
-.modalBtns .confirm{
-    background:var(--danger);
-    color:#fff;
-}
-
-.modalBtns .confirm:disabled{
-    background:var(--border);
-    color:var(--text-faint);
-    cursor:not-allowed;
-}
-
-.confirmTypeBox{
-    margin-bottom:18px;
-}
-
-.confirmTypeBox label{
-    display:block;
-    font-size:12px;
-    color:var(--text-muted);
-    margin-bottom:8px;
-    line-height:1.5;
-}
-
-.confirmTypeBox input{
-    width:100%;
-    background:var(--bg-soft);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:11px 12px;
-    font-size:14px;
-    font-weight:600;
-    letter-spacing:.04em;
-    color:var(--text);
-    outline:none;
-}
-
-.confirmTypeBox input:focus{
-    border-color:var(--danger);
-}
-
-.toast{
-    position:fixed;
-    bottom:90px;
-    left:50%;
-    transform:translateX(-50%);
-    background:var(--text);
-    color:var(--bg-soft);
-    padding:12px 20px;
-    border-radius:10px;
-    font-size:13px;
-    font-weight:500;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity .3s;
-    z-index:300;
-    max-width:85%;
-    text-align:center;
-    box-shadow:var(--shadow);
-}
-
-.toast.show{
-    opacity:1;
-}
-
-/* ---------- MENU ---------- */
-
-nav{
-    height:70px;
-    border-top:1px solid var(--border-soft);
-    display:flex;
-    background:var(--panel);
-    position:fixed;
-    left:0;
-    right:0;
-    bottom:0;
-    max-width:430px;
-    margin:0 auto;
-    z-index:100;
-    box-shadow:0 -2px 10px rgba(90,70,30,.08);
-}
-
-nav button{
-    flex:1;
-    border:none;
-    border-radius:0;
-    background:var(--panel);
-    font-family:'Poppins',sans-serif;
-    font-size:13px;
-    font-weight:500;
-    color:var(--text-muted);
-    padding:14px 4px;
-}
-
-nav button:hover{
-    background:var(--bg-soft);
-    color:var(--text);
-}
-
-nav button.navActive{
-    color:var(--accent-dark);
-    font-weight:700;
-}
-
-/* ---------- LOGIN ---------- */
-
-.loginOverlay{
-    position:fixed;inset:0;background:var(--bg);z-index:500;
-    display:flex;align-items:center;justify-content:center;padding:20px;
-}
-.loginOverlay.hide{display:none;}
-.loginBox{
-    background:var(--panel);border:1px solid var(--border-soft);border-radius:18px;
-    padding:30px 26px;max-width:340px;width:100%;box-shadow:var(--shadow);
-}
-.loginBox h2{font-family:'Poppins',sans-serif;font-size:22px;color:var(--text);margin-bottom:4px;text-align:center;}
-.loginBox .loginSub{text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:20px;}
-.loginBox .input{margin-bottom:14px;}
-.loginBox button{width:100%;margin-top:6px;}
-.loginErr{color:var(--danger);font-size:12px;text-align:center;margin-top:10px;min-height:14px;}
-
-.loginSwitch{text-align:center;font-size:12px;margin-top:14px;}
-.loginSwitch a{color:var(--accent-dark);text-decoration:underline;cursor:pointer;}
-.roleTag{
-    display:inline-block;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;
-    text-transform:uppercase;letter-spacing:.05em;background:var(--accent-soft);color:var(--accent-dark);
-    margin-left:8px;vertical-align:middle;
-}
-.userBar{display:flex;align-items:center;justify-content:space-between;padding:0 2px 14px;}
-.userBar .who{font-size:13px;font-weight:600;color:var(--text);}
-
-/* ---------- PROGRESO DIARIO ---------- */
-
-.homeSectionLabel{
-    font-family:'Poppins',sans-serif;
-    font-size:11px;
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing:.08em;
-    color:var(--text-muted);
-    margin-bottom:2px;
-}
-
-.progressCards{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px;}
-.progCard{
-    border-radius:18px;background:var(--bg-soft);border:1px solid var(--border-soft);
-    padding:14px 13px;box-shadow:var(--shadow-sm);min-height:120px;
-}
-.progCard .progTitle{
-    font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;
-    letter-spacing:.06em;color:var(--text-muted);margin-bottom:8px;
-}
-.progCard .progType{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.3;}
-.progCard .progVal{font-family:'Share Tech Mono',monospace;font-size:17px;font-weight:600;color:var(--accent-dark);}
-.progCard .progDiff{font-size:12px;font-weight:600;margin-top:4px;}
-.progCard .progDiff.better{color:#4d7a3c;}
-.progCard .progDiff.worse{color:var(--danger);}
-.progCard .progEmpty{font-size:12px;color:var(--text-faint);font-style:italic;}
-
-/* ---------- HISTORIAL COMPACTO ---------- */
-
-.sessionCard.compact{padding:14px 14px 14px 18px;margin-bottom:10px;border-radius:15px;}
-.sessionCard.compact .sessionTop{margin-bottom:6px;gap:8px;}
-.sessionCard.compact .sessionHeadRow{margin-bottom:11px;}
-.sessionCard.compact .sessionType{font-size:14px;margin:0 0 4px;}
-.sessionCard.compact .sessionDate{font-size:10px;}
-.sessionCard.compact .sessionSplitBig .val{font-size:20px;}
-.sessionCard.compact .chip{padding:5px 10px;}
-.sessionCard.compact .chip .chipVal{font-size:11px;}
-.sessionCard.compact .iconBtn{width:27px;height:27px;font-size:12px;border-radius:7px;}
-.sessionCard.compact .tag{padding:2px 8px;font-size:8px;}
-.sessionCard.compact .expandBtn{padding:6px;font-size:11px;}
-.sessionOwner{font-size:9px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;}
-
-/* ---------- REGATAS ---------- */
-
-.raceItem{
-    display:flex;align-items:center;justify-content:space-between;background:var(--bg-soft);
-    border:1px solid var(--border-soft);border-radius:12px;padding:11px 13px;margin-bottom:8px;
-}
-.raceItem .raceInfo .raceName{font-size:13px;font-weight:600;color:var(--text);}
-.raceItem .raceInfo .raceDate{font-size:11px;color:var(--text-muted);}
-.raceItem .raceDays{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--accent-dark);font-weight:600;}
-.raceItem .delBtn{width:28px;height:28px;font-size:12px;margin-left:8px;}
-
-@media (min-width:900px){
-    .progressCards{grid-template-columns:1fr 1fr 1fr 1fr;}
-}
-
-/* ============================================================
-   HOME DEL ATLETA — saludo y tarjeta destacada de próxima regata
-   ============================================================ */
-
-.homeGreeting{margin-bottom:16px;}
-
-.homeGreeting .hi{
-    font-family:'Poppins',sans-serif;
-    font-size:21px;
-    font-weight:700;
-    color:var(--text);
-}
-
-.homeGreeting .sub{
-    font-size:12px;
-    color:var(--text-muted);
-    margin-top:3px;
-    text-transform:capitalize;
-}
-
-.raceHero{
-    position:relative;
-    overflow:hidden;
-    border-radius:20px;
-    padding:18px 20px 17px;
-    margin-bottom:18px;
-    color:#fff;
-    background:linear-gradient(135deg,var(--accent-dark),var(--accent) 65%,#dc9c5c);
-    box-shadow:var(--shadow);
-}
-
-.raceHero::after{
-    content:"";
-    position:absolute;
-    right:-34px;
-    top:-34px;
-    width:130px;
-    height:130px;
-    border-radius:50%;
-    background:rgba(255,255,255,.09);
-}
-
-.raceHero::before{
-    content:"🏁";
-    position:absolute;
-    right:14px;
-    bottom:10px;
-    font-size:34px;
-    opacity:.16;
-}
-
-.raceHeroTop{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:11px;
-    position:relative;
-    z-index:1;
-}
-
-.raceHeroLabel{
-    font-family:'Inter',sans-serif;
-    font-size:10px;
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing:.12em;
-    opacity:.85;
-}
-
-.raceHeroDays{
-    font-family:'Share Tech Mono',monospace;
-    font-size:12px;
-    font-weight:600;
-    background:rgba(255,255,255,.2);
-    padding:4px 11px;
-    border-radius:20px;
-}
-
-.raceHeroName{
-    font-family:'Poppins',sans-serif;
-    font-size:19px;
-    font-weight:700;
-    line-height:1.25;
-    margin-bottom:4px;
-    position:relative;
-    z-index:1;
-}
-
-.raceHeroDate{
-    font-size:12px;
-    opacity:.88;
-    position:relative;
-    z-index:1;
-}
-
-.raceHero.empty{
-    background:var(--bg-soft);
-    color:var(--text-muted);
-    border:1px dashed var(--border);
-    box-shadow:none;
-}
-
-.raceHero.empty::after,
-.raceHero.empty::before{display:none;}
-
-.raceHero.empty .raceHeroName{
-    color:var(--text);
-    font-weight:600;
-    font-size:15px;
-}
-
-.raceHero.empty .raceHeroDays{display:none;}
-
-.raceHero.today{
-    background:linear-gradient(135deg,var(--danger),#d9694f 65%,#e6926f);
-}
-
-.bottomCards.single{grid-template-columns:1fr;}
-.bottomCards.single .bigCard{height:auto;padding:16px;}
-
-body.role-coach{
-    --accent:#3d6b6b;
-    --accent-dark:#294a4a;
-    --accent-soft:#e2edec;
-}
-
-body.role-coach header{
-    background:linear-gradient(180deg,#eef4f3,var(--panel));
-}
-
-/* ---------- HOME DEL ENTRENADOR (panel de equipo) ---------- */
-
-#home-coach{display:none;}
-
-.coachSummary{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:10px;
-    margin-bottom:18px;
-}
-
-.teamList{margin-top:2px;}
-
-.teamAthleteCard{
-    background:var(--bg-soft);
-    border:1px solid var(--border-soft);
-    border-radius:14px;
-    padding:13px 15px;
-    margin-bottom:10px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    cursor:pointer;
-    transition:box-shadow .12s ease, border-color .12s ease;
-}
-
-.teamAthleteCard:hover{
-    box-shadow:var(--shadow-sm);
-    border-color:var(--accent);
-}
-
-.teamAthleteCard .name{
-    font-family:'Poppins',sans-serif;
-    font-weight:600;
-    font-size:14px;
-    color:var(--text);
-}
-
-.teamAthleteCard .meta{
-    font-size:11px;
-    color:var(--text-muted);
-    margin-top:3px;
-}
-
-.teamAthleteCard .lastSession{
-    font-size:11px;
-    color:var(--text-faint);
-    margin-top:2px;
-}
-
-.teamAthleteCard .goBtn{
-    font-family:'Poppins',sans-serif;
-    font-size:11px;
-    font-weight:700;
-    color:var(--accent-dark);
-    white-space:nowrap;
-    flex-shrink:0;
-}
-
-/* ============================================================
-   CARGA DESDE FOTO CON IA — rediseño en pasos
-   ============================================================ */
-
-.aiImportBox{
-    border:1px solid var(--border-soft);
-    border-radius:16px;
-    background:var(--bg-soft);
-    padding:16px;
-    margin-bottom:20px;
-}
-
-.aiImportHeader{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    margin-bottom:12px;
-}
-
-.aiImportHeader span{
-    font-family:'Poppins',sans-serif;
-    font-size:14px;
-    font-weight:600;
-    color:var(--text);
-}
-
-.aiCopyBtn{
-    background:var(--accent);
-    color:#fff;
-    border:none;
-    border-radius:9px;
-    padding:9px 13px;
-    font-family:'Inter',sans-serif;
-    font-size:11.5px;
-    font-weight:600;
-    cursor:pointer;
-    white-space:nowrap;
-    transition:background .12s ease, transform .12s ease;
-}
-
-.aiCopyBtn:hover{background:var(--accent-dark);}
-
-.aiCopyBtn.copied{background:#4d7a3c;}
-
-.aiImportSteps{
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-    margin-bottom:14px;
-}
-
-.aiImportStep{
-    display:flex;
-    gap:10px;
-    align-items:flex-start;
-    font-size:12.5px;
-    color:var(--text-muted);
-    line-height:1.45;
-}
-
-.aiImportStep .num{
-    flex-shrink:0;
-    width:19px;
-    height:19px;
-    border-radius:50%;
-    background:var(--accent-soft);
-    color:var(--accent-dark);
-    font-family:'Poppins',sans-serif;
-    font-size:10px;
-    font-weight:700;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin-top:1px;
-}
-
-.aiImportHelp{display:none;}
-
-.aiTextareaWrap{position:relative;}
-
-#ai-code-input{
-    width:100%;
-    min-height:96px;
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:12px 13px;
-    font-family:'Share Tech Mono',monospace;
-    font-size:12px;
-    line-height:1.5;
-    color:var(--text);
-    resize:vertical;
-    outline:none;
-    margin-bottom:10px;
-}
-
-#ai-code-input:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;}
-
-.aiLoadBtn{
-    width:100%;
-    background:var(--text);
-    color:var(--bg-soft);
-    border:none;
-    border-radius:10px;
-    padding:13px;
-    font-family:'Poppins',sans-serif;
-    font-size:13.5px;
-    font-weight:600;
-    cursor:pointer;
-    transition:box-shadow .12s ease;
-}
-
-.aiLoadBtn:hover{box-shadow:var(--shadow);}
-
-/* ============================================================
-   APODOS → USUARIOS (mapeo para importar Excel del entrenador)
-   ============================================================ */
-
-.apodoRow{
-    display:grid;
-    grid-template-columns:1fr 1fr auto;
-    gap:8px;
-    align-items:center;
-    background:var(--bg-soft);
-    border:1px solid var(--border-soft);
-    border-radius:11px;
-    padding:9px 10px;
-    margin-bottom:8px;
-}
-
-.apodoRow .apodoNick{
-    font-size:12.5px;
-    font-weight:600;
-    color:var(--text);
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-}
-
-.apodoRow select{
-    width:100%;
-    border:1px solid var(--border);
-    border-radius:8px;
-    background:var(--panel);
-    padding:7px 8px;
-    font-size:12px;
-    color:var(--text);
-}
-
-.apodoRow .delBtn{
-    width:28px;
-    height:28px;
-    font-size:12px;
-    flex-shrink:0;
-}
-
-/* ============================================================
-  ADAPTACIÓN A PANTALLAS GRANDES (PC / TABLET APAISADA)
-   ============================================================ */
-
-@media (min-width:900px){
-
-    body{
-        display:flex;
-        justify-content:center;
-        padding:36px 20px;
-    }
-
-    .app{
-        max-width:1080px;
-        width:100%;
-        height:auto;
-        min-height:auto;
-        flex-direction:row;
-        border-radius:20px;
-        overflow:hidden;
-        box-shadow:var(--shadow);
-        border:1px solid var(--border-soft);
-    }
-
-    .content{
-        order:2;
-        min-height:82vh;
-    }
-
-    nav{
-        order:1;
-        position:static;
-        flex-direction:column;
-        width:210px;
-        height:auto;
-        border-top:none;
-        border-right:1px solid var(--border-soft);
-        background:var(--bg-soft);
-        padding:26px 14px;
-        gap:6px;
-        justify-content:flex-start;
-        margin:0;
-        box-shadow:none;
-    }
-
-    nav button{
-        flex:none;
-        width:100%;
-        text-align:left;
-        border-radius:10px;
-        padding:13px 16px;
-        background:transparent;
-    }
-
-    nav button:hover{
-        background:var(--accent-soft);
-    }
-
-    nav button.navActive{
-        background:var(--accent);
-        color:#fff;
-    }
-
-    header{
-        text-align:left;
-        padding:28px 40px 22px;
-    }
-
-    .page{
-        padding:32px 40px 50px;
-    }
-
-    .stats{
-        grid-template-columns:repeat(4,1fr);
-    }
-
-    .bottomCards{
-        grid-template-columns:1fr 1fr;
-    }
-
-    .row{
-        grid-template-columns:1fr 1fr 1fr;
-    }
-
-    .sessionCard{
-        display:grid;
-        grid-template-columns:1fr 2fr;
-        gap:16px;
-        align-items:start;
-    }
-
-    .sessionHeadRow{
-        grid-column:1 / -1;
-    }
-
-    .sessionChips{
-        grid-column:1 / -1;
-    }
-
-    .sessionExpand{
-        grid-column:1 / -1;
-    }
-
-    .expandBtn{
-        grid-column:1 / -1;
-    }
-}
+  --ink:#1b1d1a; --ink2:#242722; --cream:#f6efe2; --cream2:#ece2cd;
+  --green:#9bc16a; --green-d:#3f5d2c; --terra:#c8793f;
+  --muted:#a9b1a2; --muted-dk:#5f6a55; --line:rgba(246,239,226,.18);
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --f-disp:"Archivo",Impact,"Arial Narrow",sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--f-body);font-size:16px;background:var(--ink);color:var(--cream);line-height:1.5;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;-webkit-appearance:none;appearance:none}
+html{-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.wrap{width:min(1240px,100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));margin-inline:auto}
+.disp{font-family:var(--f-disp);font-stretch:112%;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.94;text-wrap:balance;margin:0}
+
+/* Header */
+header.top{position:fixed;top:0;left:0;right:0;z-index:100;padding-top:env(safe-area-inset-top,0px);transition:background .3s}
+header.top.solid{background:rgba(27,29,26,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:74px;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.left{display:flex;align-items:center;gap:18px;min-width:0}
+.burger{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:.3s}
+.burger:hover{background:var(--cream)}
+.burger span{width:18px;height:2px;background:var(--cream);transition:.3s}
+.burger:hover span{background:var(--ink)}
+.burger.x span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.x span:nth-child(2){opacity:0}
+.burger.x span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.logo{font-family:var(--f-disp);font-stretch:120%;font-weight:900;font-size:1.5rem;letter-spacing:-.02em}
+.logo span{color:var(--green)}
+.tagline{font-size:.72rem;letter-spacing:.3em;color:var(--muted);font-weight:600}
+.cartbtn{border:1px solid var(--cream);background:transparent;color:var(--cream);border-radius:999px;height:44px;padding:0 20px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;transition:.3s;flex:none}
+.cartbtn:hover{background:var(--cream);color:var(--ink)}
+.cartbtn b{background:var(--green);color:var(--ink);min-width:22px;height:22px;border-radius:99px;display:grid;place-items:center;font-size:.78rem}
+
+/* Menú */
+#menu{position:fixed;inset:0;background:var(--ink2);z-index:90;display:flex;flex-direction:column;justify-content:center;padding:100px 16px 40px;clip-path:circle(0 at 40px 40px);transition:clip-path .8s var(--ease);visibility:hidden}
+#menu.on{clip-path:circle(160% at 40px 40px);visibility:visible}
+#menu nav{display:flex;flex-direction:column}
+#menu nav a{font-family:var(--f-disp);font-stretch:115%;font-weight:900;text-transform:uppercase;font-size:clamp(2.2rem,8vw,5.5rem);line-height:1.1;opacity:0;transform:translateX(-40px);transition:.6s var(--ease),color .2s;width:fit-content}
+#menu.on nav a{opacity:1;transform:none}
+#menu nav a:nth-child(2){transition-delay:.08s}#menu nav a:nth-child(3){transition-delay:.16s}#menu nav a:nth-child(4){transition-delay:.24s}
+#menu nav a:hover{color:var(--green)}
+#menu .soc{margin-top:40px;display:flex;gap:26px;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
+
+/* Hero */
+.hero{position:relative;min-height:640px;min-height:min(100svh,780px);display:flex;align-items:center;overflow:hidden;padding-block:130px 90px;
+  background:radial-gradient(900px 600px at 80% 30%,rgba(155,193,106,.30),transparent 60%),radial-gradient(700px 500px at 5% 95%,rgba(200,121,63,.28),transparent 60%),var(--ink)}
+.hero h1{font-size:clamp(3.2rem,11vw,9.5rem);position:relative;z-index:2}
+.hero h1 .o{color:transparent;-webkit-text-stroke:2px var(--cream)}
+.hero h1 .g{color:var(--green)}
+.hero p{margin:26px 0 0;max-width:30em;color:var(--muted);font-size:1.1rem;position:relative;z-index:2}
+.hero .cta{margin-top:34px;position:relative;z-index:2}
+.floaty{position:absolute;right:-2%;top:50%;width:min(50vw,620px);transform:translateY(-50%);z-index:1;filter:drop-shadow(0 40px 60px rgba(0,0,0,.45));will-change:transform}
+.floaty svg{width:100%;height:auto;animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(1.5deg)}}
+.mouse{position:absolute;left:50%;bottom:26px;width:26px;height:42px;border:2px solid var(--cream);border-radius:20px;transform:translateX(-50%);z-index:2}
+.mouse i{position:absolute;left:50%;top:8px;width:3px;height:8px;background:var(--cream);border-radius:3px;transform:translateX(-50%);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,14px)}}
+
+/* Botón swap */
+.btn{position:relative;overflow:hidden;display:inline-block;height:54px;border-radius:999px;border:0;cursor:pointer;background:var(--cream);color:var(--ink);font-weight:700;font-size:.95rem;vertical-align:middle}
+.btn span{display:flex;align-items:center;justify-content:center;height:54px;padding:0 32px;transition:transform .4s var(--ease);white-space:nowrap}
+.btn span+span{position:absolute;inset:0;transform:translateY(100%);background:var(--green)}
+.btn:hover span:first-child{transform:translateY(-100%)}
+.btn:hover span+span{transform:none}
+.btn.dark{background:var(--ink);color:var(--cream)}
+.btn.dark span+span{background:var(--terra);color:var(--ink)}
+
+/* Marquee */
+.marqwrap{overflow:hidden;position:relative;z-index:5;padding-block:18px;margin-top:-18px}
+.marq{background:var(--green);color:var(--ink);padding-block:16px;white-space:nowrap;transform:rotate(-1.2deg);width:104%;margin-left:-2%}
+.marq .tr{display:inline-flex;gap:40px;padding-right:40px;animation:mq 30s linear infinite;font-family:var(--f-disp);font-stretch:115%;font-weight:900;text-transform:uppercase;font-size:clamp(1.3rem,3vw,2.1rem)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* Productos */
+.prods{background:var(--cream);color:var(--ink);padding-block:110px 80px}
+.prods h2{font-size:clamp(2.6rem,8vw,6.4rem)}
+.prods h2 small{display:block;font-family:var(--f-body);font-weight:600;font-size:clamp(1rem,2vw,1.35rem);text-transform:none;letter-spacing:0;color:var(--muted-dk);margin-bottom:12px}
+.prods h2 .o{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.demo-note{margin:18px 0 0;font-size:.9rem;color:var(--muted-dk);max-width:40em}
+.cat{margin-top:64px}
+.cat-h{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.cat-h i{flex:none;display:block;width:60px;height:2px;background:var(--ink)}
+.cat-h h3{margin:0;font-family:var(--f-disp);font-stretch:112%;font-weight:800;text-transform:uppercase;font-size:clamp(1.3rem,2.4vw,1.9rem)}
+.cat-h .arrows{margin-left:auto;display:flex;gap:10px}
+.arr{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:1.1rem;cursor:pointer;display:grid;place-items:center;transition:.25s}
+.arr:hover{background:var(--ink);color:var(--cream)}
+.slider{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 16px 28px;margin-inline:-16px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+.slider::-webkit-scrollbar{display:none}
+.slider.drag{cursor:grabbing;scroll-snap-type:none}
+.pcard{flex:0 0 min(290px,78vw);scroll-snap-align:start;display:flex;flex-direction:column;user-select:none}
+.pimg{position:relative;height:270px;display:flex;align-items:flex-end;justify-content:center}
+.pimg>svg,.pimg>img{height:96%;width:auto;max-width:92%;object-fit:contain;transition:transform .5s var(--ease);filter:drop-shadow(0 16px 20px rgba(0,0,0,.25));pointer-events:none}
+.pcard:hover .pimg>svg,.pcard:hover .pimg>img{transform:translateY(-10px) rotate(-3deg) scale(1.04)}
+.stag{position:absolute;top:6px;left:6px;background:var(--ink);color:var(--cream);font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 11px;border-radius:99px}
+.stag.out{background:#9b2c2c}.stag.low{background:var(--terra)}
+.pdesc{background:var(--c);color:var(--t);border-radius:22px;padding:22px 22px 20px;margin-top:-14px;position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;min-height:205px;transition:transform .4s var(--ease)}
+.pcard:hover .pdesc{transform:translateY(-6px)}
+.pdesc strong{font-family:var(--f-disp);font-stretch:108%;font-weight:800;text-transform:uppercase;font-size:1.06rem;line-height:1.1}
+.pdesc p{margin:0;font-size:.88rem;opacity:.85;flex:1}
+.pfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.price{font-family:var(--f-disp);font-stretch:110%;font-weight:900;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.add{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--t);color:var(--c);font-size:1.6rem;line-height:1;cursor:pointer;display:grid;place-items:center;transition:transform .3s var(--ease)}
+.add:hover{transform:rotate(90deg) scale(1.1)}
+.add:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.state{padding:40px 0;color:var(--muted-dk)}
+
+/* Cómo comprar */
+.how{position:relative;padding-block:110px;background:var(--ink2);overflow:hidden}
+.how::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.35;-webkit-mask-image:radial-gradient(circle at 70% 40%,#000,transparent 70%);mask-image:radial-gradient(circle at 70% 40%,#000,transparent 70%)}
+.how h2{font-size:clamp(2.6rem,8vw,6.4rem);position:relative}
+.how h2 .g{color:var(--green)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:28px;margin-top:56px;position:relative}
+.step{border-top:2px solid var(--cream);padding-top:22px;min-width:0}
+.step b{font-family:var(--f-disp);font-stretch:120%;font-weight:900;font-size:4rem;color:transparent;-webkit-text-stroke:1.5px var(--green);display:block;line-height:1}
+.step h4{font-family:var(--f-disp);font-stretch:110%;font-weight:800;text-transform:uppercase;font-size:1.3rem;margin:14px 0 8px}
+.step p{margin:0;color:var(--muted)}
+
+/* Novedades */
+.news{background:var(--cream);color:var(--ink);padding-block:84px 100px;overflow:hidden}
+.mosaic{display:flex;white-space:nowrap;animation:mq 45s linear infinite;width:max-content;margin-bottom:48px}
+.mosaic span{font-family:var(--f-disp);font-stretch:120%;font-weight:900;font-size:clamp(3.5rem,11vw,9rem);padding-right:.35em;line-height:1}
+.mosaic span:nth-child(odd){color:transparent;-webkit-text-stroke:2px var(--ink)}
+.ncols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:30px}
+.ncard{min-width:0}
+.ncard .tg{display:flex;align-items:center;gap:12px;font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.ncard .tg i{width:46px;height:2px;background:var(--ink)}
+.ncard h4{font-family:var(--f-disp);font-stretch:112%;font-weight:900;text-transform:uppercase;font-size:1.7rem;line-height:1.02;margin:14px 0 10px}
+.ncard p{margin:0 0 18px;color:#3f4a38}
+.nimg{aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:var(--cream2);display:grid;place-items:center}
+.nimg>img{width:100%;height:100%;object-fit:cover}
+.nimg>div{width:48%;max-width:220px;transition:transform .6s var(--ease)}
+.ncard:hover .nimg>div{transform:scale(1.08) rotate(-3deg)}
+
+/* Footer */
+footer{background:var(--ink);padding-block:90px 36px}
+.ftop{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end}
+.ftop .big{font-size:clamp(2.4rem,7vw,5.6rem)}
+.ftop .big .g{color:var(--green)}
+.fnav{display:flex;gap:56px;flex-wrap:wrap}
+.fnav div{display:flex;flex-direction:column;gap:10px}
+.fnav a{color:var(--muted);transition:.2s}
+.fnav a:hover{color:var(--green);padding-left:6px}
+.fbot{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:.88rem}
+@media(max-width:820px){.ftop{grid-template-columns:1fr}.tagline{display:none}.floaty{opacity:.3;width:92vw}}
+
+/* Carrito */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.3s;z-index:150}
+.ov.on{opacity:1;pointer-events:all}
+#cart{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--cream);color:var(--ink);transform:translateX(100%);transition:transform .5s var(--ease);z-index:160;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);visibility:hidden}
+#cart.on{transform:none;visibility:visible}
+#cart .ch{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1.5px solid var(--ink)}
+#cart .ch h3{margin:0;font-family:var(--f-disp);font-stretch:115%;font-weight:900;text-transform:uppercase;font-size:1.5rem}
+#cart .ch button{background:none;border:0;color:var(--ink);font-size:2rem;line-height:1;cursor:pointer}
+#items{flex:1;overflow:auto;padding:6px 24px}
+.it{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--cream2)}
+.it .th{width:58px;height:58px;border-radius:14px;background:var(--c);flex:none;display:grid;place-items:center;padding:6px}
+.it .th svg,.it .th img{width:100%;height:100%;object-fit:contain}
+.it .n{flex:1;min-width:0;font-weight:600;font-size:.95rem;line-height:1.25}
+.it .n small{display:block;color:var(--muted-dk);font-weight:500;margin-top:2px}
+.qty{display:flex;align-items:center;gap:10px;font-weight:700}
+.qty button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-size:1rem}
+.qty button:hover{background:var(--ink);color:var(--cream)}
+.cf{padding:18px 24px calc(24px + env(safe-area-inset-bottom,0px));border-top:1.5px solid var(--ink)}
+.tot{display:flex;justify-content:space-between;font-family:var(--f-disp);font-stretch:112%;font-weight:900;font-size:1.5rem;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.cf input{width:100%;padding:13px 16px;border:1.5px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);margin-bottom:10px;font-family:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.cf input::placeholder{color:var(--muted-dk)}
+.cf .btn{display:block;width:100%}
+.empty{padding:50px 0;text-align:center;color:var(--muted-dk)}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140px);background:var(--ink);color:var(--cream);padding:14px 24px;border-radius:99px;font-weight:600;z-index:200;transition:transform .5s var(--ease);border:1px solid var(--green);max-width:calc(100% - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0)}
+
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.line span+span{background:var(--green)}
+.cf .btn+.btn{margin-top:10px}
+.cf [hidden]{display:none!important}
+.toast{width:max-content;max-width:calc(100% - 32px);text-align:center}
+.cnote{margin:12px 0 0;font-size:.8rem;color:var(--muted-dk);line-height:1.4}
+#menu .soc a:hover{color:var(--green)}
+
+/* Aparición al scrollear (visible por defecto) */
+@keyframes rvIn{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){.rv{animation:rvIn linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
 
-<div class="loginOverlay" id="login-overlay">
-<div class="loginBox">
-<h2>Remo — Training Log</h2>
-
-<div id="login-mode">
-<div class="loginSub">Iniciá sesión para continuar</div>
-<div class="input">
-<label>Usuario</label>
-<input type="text" id="login-user" autocomplete="username" placeholder="ej: juan.perez">
-</div>
-<div class="input">
-<label>Contraseña</label>
-<input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••">
-</div>
-<button class="add" onclick="doLogin()">Ingresar</button>
-<div class="loginErr" id="login-err"></div>
-<div class="loginSwitch"><a href="javascript:void(0)" onclick="showRegisterMode()">¿No tenés cuenta? Creá una</a></div>
-</div>
-
-<div id="register-mode" style="display:none;">
-<div class="loginSub">Creá tu cuenta</div>
-<div class="input">
-<label>Elegí un usuario</label>
-<input type="text" id="reg-user" autocomplete="username" placeholder="ej: juan.perez">
-</div>
-<div class="input">
-<label>Elegí una contraseña</label>
-<input type="password" id="reg-pass" autocomplete="new-password" placeholder="mínimo 4 caracteres">
-</div>
-<div class="input">
-<label>Repetí la contraseña</label>
-<input type="password" id="reg-pass2" autocomplete="new-password" placeholder="••••••••">
-</div>
-<div class="input">
-<label>Código de entrenador (opcional)</label>
-<input type="text" id="reg-invite" placeholder="dejalo vacío si sos atleta">
-</div>
-<button class="add" onclick="doRegister()">Crear cuenta</button>
-<div class="loginErr" id="register-err"></div>
-<div class="loginSwitch"><a href="javascript:void(0)" onclick="showLoginMode()">Ya tengo cuenta, volver</a></div>
-</div>
-
-</div>
-</div>
-
-<div class="app">
-
-<div class="content">
-
-<header>
-Remo
-<span class="headSub"> Training Log</span>
-<div class="userBar" id="user-bar" style="display:none;">
-<span class="who" id="user-who"></span>
-<button class="iconBtn" onclick="doLogout()" title="Cerrar sesión" style="width:auto;padding:6px 10px;">Salir</button>
-</div>
+<header class="top" id="top">
+  <div class="bar">
+    <div class="left">
+      <button class="burger" id="burger" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      <a href="#" class="logo">Mate<span>Club</span></a>
+      <div class="tagline">#ELRITUALDELMATE</div>
+    </div>
+    <button class="cartbtn" id="openCart">Carrito <b id="count">0</b></button>
+  </div>
 </header>
 
-<section class="page active" id="home">
-
-<div id="home-coach">
-
-<div class="sectionTitle" style="margin-bottom:14px;">Equipo</div>
-
-<div class="coachSummary">
-<div class="card"><h3>Atletas</h3><p id="coach-stat-athletes">---</p></div>
-<div class="card"><h3>Sesiones (7 días)</h3><p id="coach-stat-sessions7">---</p></div>
+<div id="menu">
+  <nav>
+    <a href="#productos">Productos</a>
+    <a href="#como">Cómo comprar</a>
+    <a href="#novedades">Novedades</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+  <div class="soc" id="soc"></div>
 </div>
 
-<div class="bottomCards" style="margin-bottom:20px;">
-<div class="bigCard"><div class="bigCardInner"><div class="bigCardValue" id="coach-days-to-race">---</div><div class="bigCardLabel">Días pre-regata</div></div></div>
-<div class="bigCard"><div class="bigCardInner"><div class="bigCardValue" id="coach-load-week">---</div><div class="bigCardLabel">Semana de carga</div></div></div>
-</div>
-
-<div class="sectionTitle" style="font-size:16px;margin-bottom:10px;">Atletas</div>
-<div class="teamList" id="team-list"></div>
-
-</div>
-
-<div id="home-athlete">
-
-<div class="input" id="athlete-filter-wrap" style="display:none;">
-<label>Viendo a</label>
-<select id="athlete-filter-select" onchange="setAthleteFilter(this.value)"></select>
-</div>
-
-<div class="homeGreeting">
-<div class="hi" id="home-greeting-name">Hola 👋</div>
-<div class="sub" id="home-greeting-date"></div>
-</div>
-
-<div class="raceHero empty" id="race-hero">
-<div class="raceHeroTop">
-<span class="raceHeroLabel">Próxima regata</span>
-<span class="raceHeroDays" id="race-hero-days">---</span>
-</div>
-<div class="raceHeroName" id="race-hero-name">Sin regatas cargadas</div>
-<div class="raceHeroDate" id="race-hero-date">Tu entrenador todavía no cargó ninguna.</div>
-</div>
-
-<div class="stats">
-
-<div class="card statCard c-dist">
-<div class="cardIcon">🚣</div>
-<h3>Distancia Total</h3>
-<p id="stat-dist">---</p>
-</div>
-
-<div class="card statCard c-sessions">
-<div class="cardIcon">📅</div>
-<h3>Sesiones</h3>
-<p id="stat-sessions">---</p>
-</div>
-
-<div class="card statCard c-split">
-<div class="cardIcon">⚡</div>
-<h3>Mejor split 2K</h3>
-<p id="stat-avg">---</p>
-</div>
-
-<div class="card statCard c-best">
-<div class="cardIcon">⏱</div>
-<h3>Mejor Tiempo 2K</h3>
-<p id="stat-best">---</p>
-</div>
-
-</div>
-
-<div class="graph">
-<div class="graphHead">
-<div class="graphTitle" id="chart-label">Grafico — todos los ejercicios</div>
-<select id="chart-filter-select" onchange="setChartFilter(this.value)"></select>
-</div>
-<canvas id="areaChart" height="220"></canvas>
-</div>
-
-<div class="bottomCards single">
-
-<div class="bigCard">
-<div class="bigCardInner">
-<div class="bigCardValue" id="load-week">---</div>
-<div class="bigCardLabel">Semana de carga</div>
-</div>
-</div>
-
-</div>
-
-<div class="homeSectionLabel">Progreso reciente</div>
-<div class="progressCards">
-
-<div class="progCard" id="prog-today">
-<div class="progTitle">Entrenamiento de hoy</div>
-<div class="progEmpty">Todavía no cargaste nada hoy.</div>
-</div>
-
-<div class="progCard" id="prog-compare">
-<div class="progTitle">Vs. la vez anterior</div>
-<div class="progEmpty">Sin datos para comparar todavía.</div>
-</div>
-
-</div>
-
-</div></section>
-
-<section class="page" id="train">
-
-  <div class="sectionTitle" id="train-title">
-    Nuevo Entrenamiento
+<section class="hero">
+  <div class="wrap">
+    <h1 class="disp">#El ritual<br><span class="o">del</span> <span class="g">mate</span></h1>
+    <p>Mates de calabaza, madera y cerámica, bombillas, yerberas y sets. Hechos para acompañarte todos los días.</p>
+    <div class="cta"><a class="btn" href="#productos"><span>Ver productos</span><span>Ver productos</span></a></div>
   </div>
-
-  <div class="editBanner" id="edit-banner" style="display:none;">
-    <span>✎ Editando sesión guardada</span>
-    <button type="button" class="cancelEditBtn" onclick="cancelEdit()">Cancelar</button>
+  <div class="floaty" id="floaty">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <ellipse cx="100" cy="182" rx="56" ry="8" fill="rgba(0,0,0,.35)"/>
+      <path d="M50 80C36 132 58 178 100 178s64-46 50-98z" fill="#8a5a2b"/>
+      <path d="M62 96C56 130 72 166 100 168M138 96C144 130 128 166 100 168M100 96V168" stroke="#5e3b17" stroke-width="1.6" fill="none" stroke-dasharray="4 4" opacity=".8"/>
+      <ellipse cx="100" cy="80" rx="50" ry="15" fill="#d9d4c8"/>
+      <ellipse cx="100" cy="80" rx="42" ry="10" fill="#3f5d2c"/>
+      <ellipse cx="100" cy="79" rx="30" ry="6" fill="#2a3d1d"/>
+      <line x1="112" y1="80" x2="152" y2="14" stroke="#d6dadd" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="154" cy="12" rx="8" ry="5" fill="#d6dadd" transform="rotate(-30 154 12)"/>
+    </svg>
   </div>
+  <div class="mouse"><i></i></div>
+</section>
 
-  <div class="adv-header">Configuración</div>
-  <div class="adv-grid">
-    <div class="input">
-      <label>Fecha</label>
-      <input type="date" id="f-date">
-    </div>
-    
-    <div class="input">
-      <label>Nombre del Trabajo</label>
-      <input type="text" id="f-type" placeholder="Ej: 4x8:00">
-    </div>
+<div class="marqwrap"><div class="marq"><div class="tr" id="marq"></div></div></div>
 
-    <div class="input" style="grid-column: span 2;">
-      <label>Categoría</label>
-      <select id="f-cat">
-        <option value="z1">Zona 1</option>
-        <option value="z2" selected>Zona 2</option>
-        <option value="sprint">Sprint</option>
-        <option value="test">Test</option>
-        <option value="watts">Watts</option>
-      </select>
-      <div class="zoneHint" id="zone-hint" style="font-size: 10px; color: var(--text-faint); margin-top: 4px;">Cargá el SPM para sugerir la zona automáticamente</div>
+<section class="prods" id="productos">
+  <div class="wrap">
+    <h2 class="disp"><small>Conocé nuestros</small><span class="o">Productos</span></h2>
+    <div id="cats"><div class="state">Cargando productos…</div></div>
+  </div>
+</section>
+
+<section class="how" id="como">
+  <div class="wrap">
+    <h2 class="disp rv">Comprar es<br><span class="g">fácil</span></h2>
+    <div class="steps">
+      <div class="step rv"><b>1</b><h4>Elegí</h4><p>Recorré las categorías y sumá al carrito lo que te guste. El stock se ve en cada producto.</p></div>
+      <div class="step rv"><b>2</b><h4>Armá tu pedido</h4><p>Revisá cantidades y dejá tu nombre y dirección o un comentario.</p></div>
+      <div class="step rv"><b>3</b><h4>Coordinamos</h4><p>Tocá Contactar y tu pedido llega armado por WhatsApp o Instagram. Ahí acordamos pago y envío o retiro.</p></div>
     </div>
   </div>
+</section>
 
-  <div class="zoneDetectRow">
-    <div id="zone-suggestion">Sin sugerencia todavía</div>
-    <button type="button" class="zoneApplyBtn" onclick="applyZoneSuggestion()">Aplicar zona sugerida</button>
-  </div>
+<section class="news" id="novedades">
+  <div class="mosaic" id="mosaic"></div>
+  <div class="wrap"><div class="ncols" id="ncols"></div></div>
+</section>
 
-  <div class="adv-header">Medio / Trabajo en Agua</div>
-  <div class="input">
-      <label>Medio de Entrenamiento</label>
-      <select id="f-medium" onchange="toggleWaterOptions()">
-          <option value="ergo">Ergómetro / Estándar</option>
-          <option value="agua">Trabajo en Agua</option>
-      </select>
-  </div>
-
-  <div id="water-options" style="display:none;">
-      <div class="adv-grid">
-          <div class="input">
-              <label>Embarcación (Bote)</label>
-              <select id="f-boat">
-                  <option value="Single">Single (1x)</option>
-                  <option value="Doble">Doble (2x / 2-)</option>
-                  <option value="Cuádruple">Cuádruple (4x / 4-)</option>
-              </select>
-          </div>
-          <div class="input">
-              <label>% del Entrenador</label>
-              <input type="number" id="f-percentage" placeholder="Ej: 85" min="1" max="150">
-          </div>
+<footer id="contacto">
+  <div class="wrap">
+    <div class="ftop">
+      <h2 class="disp big rv">Seguí<br>conociéndonos<br><span class="g" id="igTxt">@tu_usuario</span></h2>
+      <div class="fnav">
+        <div><a href="#productos">Productos</a><a href="#como">Cómo comprar</a><a href="#novedades">Novedades</a></div>
+        <div><a href="#" id="waLink" target="_blank" rel="noopener">WhatsApp</a><a href="#" id="igLink" target="_blank" rel="noopener">Instagram</a><a href="#como">Envíos a todo el país</a></div>
       </div>
+    </div>
+    <div class="fbot"><span>© <span id="year"></span> <span id="fname">MateClub</span>. Todos los derechos reservados.</span><span>Transferencia · Efectivo · Link de pago</span></div>
   </div>
+</footer>
 
-  <div class="adv-header" style="margin-top: 25px;">Resumen General</div>
-  <div class="adv-grid">
-    <div class="input">
-      <label>Metros Totales</label>
-      <input type="number" id="f-meters" placeholder="Ej: 8140">
-    </div>
-
-    <div class="input">
-      <label>Tiempo Total</label>
-      <input type="text" id="f-totaltime" placeholder="Ej: 35:00.0">
-    </div>
-
-    <div class="input">
-      <label>Promedio /500m</label>
-      <input type="text" id="f-split" placeholder="Ej: 1:57.9">
-    </div>
-
-    <div class="input">
-      <label>SPM General</label>
-      <input type="number" id="f-spm" placeholder="Ej: 19" oninput="updateZoneHint()">
-    </div>
+<div class="ov" id="ov"></div>
+<aside id="cart" aria-label="Carrito">
+  <div class="ch"><h3>Tu pedido</h3><button id="closeCart" aria-label="Cerrar carrito">×</button></div>
+  <div id="items"></div>
+  <div class="cf">
+    <div class="tot"><span>Total</span><span id="total">$0</span></div>
+    <input id="nombre" placeholder="Tu nombre">
+    <input id="nota" placeholder="Dirección o comentario (opcional)">
+    <button class="btn dark" id="send" type="button"><span>Contactar por WhatsApp</span><span>Contactar por WhatsApp</span></button>
+    <button class="btn line" id="sendIg" type="button"><span>Contactar por Instagram</span><span>Contactar por Instagram</span></button>
+    <p class="cnote" id="cnote">En Instagram el pedido se copia solo: pegalo en el chat. El pago se coordina con el vendedor.</p>
   </div>
-
-  <div class="adv-header">Parciales (Splits)</div>
-
-  <div class="adv-table-header">
-    <div>#</div>
-    <div>Tiempo</div>
-    <div>Metros</div>
-    <div>/500m</div>
-    <div>SPM</div>
-    <div></div>
-  </div>
-
-  <div id="parciales-container"></div>
-
-  <button type="button" class="addPartialBtn" onclick="addParcialRow()">+ Agregar parcial</button>
-
-  <div class="line" style="margin-top: 30px;"></div>
-
-  <div class="aiImportBox">
-    <div class="aiImportHeader">
-      <span>📷 Cargar desde foto con IA</span>
-      <button type="button" class="aiCopyBtn" id="ai-copy-btn" onclick="copyAiPrompt()">Copiar instrucciones</button>
-    </div>
-    <div class="aiImportSteps">
-      <div class="aiImportStep"><span class="num">1</span><span>Sacale una foto a la pantalla del PM5 al terminar el trabajo.</span></div>
-      <div class="aiImportStep"><span class="num">2</span><span>Tocá "Copiar instrucciones" y pegalas en ChatGPT junto con la foto.</span></div>
-      <div class="aiImportStep"><span class="num">3</span><span>Pegá el código de la IA abajo y cargalo.</span></div>
-    </div>
-    <div class="aiTextareaWrap">
-      <textarea id="ai-code-input" placeholder='{"date":"2026-07-22","type":"2000m","meters":2000,"split":"1:47.7","totaltime":"7:10.8","spm":26,"cat":"sprint","parciales":[]}'></textarea>
-    </div>
-    <button type="button" class="aiLoadBtn" onclick="loadFromAiCode()">Cargar datos en el formulario</button>
-  </div>
-
-  <div class="trainButtons">
-    <button class="add" id="btn-add-session" onclick="addSession()" style="width: 100%; padding: 18px; font-size: 16px;">
-      Guardar Entrenamiento
-    </button>
-  </div>
-
-</section>
-
-<section class="page" id="historial">
-
-<div class="sectionTitle">
-Historial
-</div>
-
-<div class="input" id="hist-athlete-filter-wrap" style="display:none;">
-<label>Atleta</label>
-<select class="athleteFilterSelect" id="hist-athlete-filter-select" onchange="setAthleteFilter(this.value)"></select>
-</div>
-
-<div class="row">
-<div class="input">
-<label>Desde</label>
-<input type="date" id="hist-date-from" onchange="setDateFilter()">
-</div>
-<div class="input">
-<label>Hasta</label>
-<input type="date" id="hist-date-to" onchange="setDateFilter()">
-</div>
-</div>
-
-<select class="filterSelect" id="table-filter-select" onchange="setTableFilter(this.value)"></select>
-
-<div class="resultCount" id="result-count"></div>
-
-<div id="rows"></div>
-
-</section>
-
-<section class="page" id="settings">
-
-<div class="sectionTitle">Settings</div>
-
-<div class="input">
-<label>Inicio bloque de carga</label>
-<input type="date" id="load-start-input">
-</div>
-
-<button class="settingsBtn" onclick="saveDatesConfig()">
-<span>Guardar bloque de carga</span><span>📅</span>
-</button>
-
-<div class="settingsStatus" id="dates-status">Configurá el inicio del bloque para ver la semana de carga en Home.</div>
-
-<div class="line"></div>
-
-<div class="sectionTitle" style="font-size:16px;margin-bottom:10px;">Regatas próximas</div>
-
-<div id="races-list"></div>
-
-<div class="row" id="race-add-row">
-<div class="input">
-<label>Nombre de la regata</label>
-<input type="text" id="race-name-input" placeholder="ej: Regata Metropolitana">
-</div>
-<div class="input">
-<label>Fecha</label>
-<input type="date" id="race-date-new-input">
-</div>
-</div>
-<button class="settingsBtn" id="race-add-btn" onclick="addRace()">
-<span>Agregar regata</span><span>🏁</span>
-</button>
-
-<div class="settingsStatus" id="races-status"></div>
-
-<div class="line"></div>
-
-<button class="settingsBtn" onclick="syncNow()">
-<span>Sincronizar ahora</span><span>⟳</span>
-</button>
-
-<div class="settingsStatus" id="api-status">Conectado a Google Sheets.</div>
-
-<div class="line"></div>
-
-<button class="settingsBtn" onclick="exportJSON()">
-<span>Guardar .json</span><span>⭳</span>
-</button>
-
-<button class="settingsBtn" onclick="document.getElementById('import-input').click()">
-<span>Cargar .json</span><span>⭱</span>
-</button>
-
-<button class="settingsBtn" onclick="document.getElementById('import-rowcoach-input').click()">
-<span>Cargar backup RowCoach</span><span>⭱</span>
-</button>
-
-<div id="excel-import-wrap">
-<button class="settingsBtn" onclick="document.getElementById('import-excel-input').click()">
-<span>Cargar Excel del entrenador</span><span>📊</span>
-</button>
-
-<div class="settingsStatus" id="excel-import-status">Subí el Excel del entreno (el nombre del archivo tiene que traer la fecha, ej "22-07"). La primera vez te va a preguntar a qué usuario corresponde cada apodo y después ya no vuelve a preguntar. Podés subir el mismo archivo dos veces sin miedo: no duplica.</div>
-
-<div id="apodo-section">
-<div class="sectionTitle" style="font-size:15px;margin:16px 0 6px;">Apodos → Usuarios</div>
-<div class="settingsStatus" style="margin-top:0;margin-bottom:10px;text-align:left;">Mapeo entre el apodo que aparece en el Excel y el usuario real de cada atleta. Se completa solo al importar, pero podés revisarlo o corregirlo acá.</div>
-<div id="apodo-list"></div>
-</div>
-
-</div>
-
-<div class="line"></div>
-
-<button class="settingsBtn" onclick="exportCSV()">
-<span>Exportar CSV</span><span>⭳</span>
-</button>
-
-<div id="reset-db-wrap">
-<button class="settingsBtn danger" onclick="showClearConfirm()">
-<span>Resetear base de datos</span><span>✕</span>
-</button>
-</div>
-
-<input type="file" id="import-input" accept=".json" style="display:none" onchange="importJSON(event)">
-<input type="file" id="import-rowcoach-input" accept=".json" style="display:none" onchange="importRowCoachJSON(event)">
-<input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(event)">
-
-<div class="settingsStatus" id="db-status">Cargando…</div>
-
-</section>
-
-</div>
-
-<nav>
-
-<button id="nav-train" onclick="changePage('train')">
-Train
-</button>
-
-<button id="nav-home" onclick="changePage('home')">
-Home
-</button>
-
-<button id="nav-historial" onclick="changePage('historial')">
-Historial
-</button>
-
-<button id="nav-settings" onclick="changePage('settings')">
-Settings
-</button>
-
-</nav>
-
-</div>
-
-<div class="overlay" id="clear-overlay">
-  <div class="modal">
-    <h4>Resetear base de datos</h4>
-    <p>Esto eliminará todas las sesiones y cargará los datos originales. Asegurate de haber guardado el .json antes.</p>
-    <div class="modalBtns">
-      <button class="cancel" onclick="document.getElementById('clear-overlay').classList.remove('show')">Cancelar</button>
-      <button class="confirm" onclick="clearDB()">Sí, resetear</button>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="delete-session-overlay">
-  <div class="modal">
-    <h4>Eliminar sesión</h4>
-    <p>Vas a eliminar <strong id="delete-session-desc">esta sesión</strong> de forma permanente. Esta acción no se puede deshacer.</p>
-    <div class="confirmTypeBox">
-      <label for="delete-confirm-input">Escribí <strong>ELIMINAR</strong> para confirmar</label>
-      <input type="text" id="delete-confirm-input" placeholder="ELIMINAR" autocomplete="off" oninput="checkDeleteConfirmInput()">
-    </div>
-    <div class="modalBtns">
-      <button class="cancel" onclick="cancelDeleteSession()">Cancelar</button>
-      <button class="confirm" id="delete-confirm-btn" onclick="confirmDeleteSession()" disabled>Sí, eliminar</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-
-function toggleWaterOptions() {
-    const medium = document.getElementById("f-medium").value;
-    const waterDiv = document.getElementById("water-options");
-    if (medium === "agua") {
-        waterDiv.style.display = "block";
-    } else {
-        waterDiv.style.display = "none";
-    }
-}
-
-function changePage(page){
-  if(page === "settings" && !(currentUser && currentUser.role==="profesor")){
-    page = "home";
-  }
-
-  document.querySelectorAll(".page").forEach(p=>{
-    p.classList.remove("active");
-  });
-
-  document.getElementById(page).classList.add("active");
-
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("navActive"));
-  document.getElementById("nav-"+page).classList.add("navActive");
-
-  if(page === "home"){
-    setTimeout(()=>{ if(areaChart) areaChart.resize(); },50);
-  }
-
-  if(page === "historial" || page === "home"){
-    loadFromCloud();
-  }
-  if(page === "settings" && currentUser && currentUser.role==="profesor"){
-    loadUsers().then(()=>{ buildAthleteFilterOptions(); renderApodoList(); });
-  }
-}
-
-function getUniqueKey(s) {
-  if (!s) return "";
-  const iso = String(s.iso || "").trim();
-  const type = String(s.type || "").trim().toLowerCase();
-  const meters = Number(s.meters) || 0;
-  return `${iso}|${type}|${meters}`;
-}
-
-const LS_KEY="stroke_journal_v2";
-const AUTH_KEY="remo_auth_v1";
-let DB=[];
-let currentUser=null;     
-let athleteFilter="todos"; 
-let RACES=[];              
-
-const CAT={
-  steady:{color:"#c1793c",bg:"#f3e3d2",label:"Ritmo sostenido"},
-  z1:{color:"#6f8f52",bg:"#e9f0e0",label:"Zona 1"},
-  z2:{color:"#c1793c",bg:"#f3e3d2",label:"Zona 2"},
-  intervals:{color:"#3d6b6b",bg:"#e2edec",label:"Intervalos"},
-  sprint:{color:"#b3432e",bg:"#f6e2dc",label:"Sprint"},
-  test:{color:"#7c4a63",bg:"#f0e3ea",label:"Test"},
-  watts:{color:"#a8791b",bg:"#f6ecd7",label:"Watts"},
+/* =====================================================
+   CONFIGURACIÓN  ← EDITÁ ESTO
+   ===================================================== */
+const CONFIG = {
+  SUPABASE_URL: "https://bpclsyvvwsdybicddmee.supabase.co",          // Project URL de Supabase. Vacío = modo demo
+  SUPABASE_KEY: "sb_publishable_1tWdx70gALNUqj38Hh75UQ_s2I4fgf1",          // clave "anon" / "publishable" (pública)
+  NEGOCIO: "MateClub",       // Se cambian desde el panel (admin.html → Tienda)
+  LEMA: "#ELRITUALDELMATE",
+  WHATSAPP: "5492233403055",              // con código de país, sin signos. Ej: 5492231234567
+  INSTAGRAM: "",             // usuario sin @
+  MONEDA: "$"
 };
 
-function isTimeSplit(s){ return /^\d+:\d/.test(s); }
-function toSec(s){ const[m,r]=s.split(":");return +m*60+parseFloat(r); }
-function fmtSec(s){ const m=Math.floor(s/60);const sec=(s%60).toFixed(2).padStart(5,"0");return `${m}:${sec}`; }
-function fmtTotal(s){ const h=Math.floor(s/3600);const m=Math.floor((s%3600)/60);const sec=Math.round(s%60);const ss=String(sec).padStart(2,"0");if(h>0)return `${h}:${String(m).padStart(2,"0")}:${ss}`;return `${m}:${ss}`; }
-function fmtDate(iso){const d=new Date(iso+"T00:00:00");const months=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];return `${String(d.getDate()).padStart(2,"0")} ${months[d.getMonth()]} ${d.getFullYear()}`;}
+const demo = !CONFIG.SUPABASE_URL;
 
-function setHomeGreeting(){
-  const nameEl=document.getElementById("home-greeting-name");
-  const dateEl=document.getElementById("home-greeting-date");
-  if(!nameEl || !dateEl) return;
-  const usuario = currentUser ? currentUser.usuario : "";
-  nameEl.textContent = usuario ? `Hola, ${usuario} 👋` : "Hola 👋";
-  const dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-  const meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  const hoy=new Date();
-  dateEl.textContent = `${dias[hoy.getDay()]} ${hoy.getDate()} de ${meses[hoy.getMonth()]}`;
+const DEMO_P = [
+  {id:"1",nombre:"Mate Imperial",descripcion:"Calabaza forrada en cuero, virola de alpaca.",precio:38000,stock:8,categoria:"Mates"},
+  {id:"2",nombre:"Mate Camionero",descripcion:"Calabaza grande, ideal para todo el día.",precio:29000,stock:2,categoria:"Mates"},
+  {id:"3",nombre:"Mate de algarrobo",descripcion:"Tallado a mano, no necesita curado.",precio:22000,stock:0,categoria:"Mates"},
+  {id:"4",nombre:"Mate de cerámica verde",descripcion:"Esmaltado, liviano y fácil de limpiar.",precio:18000,stock:10,categoria:"Mates"},
+  {id:"5",nombre:"Mate de cerámica terracota",descripcion:"Mismo molde, esmalte cálido.",precio:18000,stock:7,categoria:"Mates"},
+  {id:"6",nombre:"Mate de palo santo",descripcion:"Madera aromática, calabaza de 250 ml.",precio:26500,stock:4,categoria:"Mates"},
+  {id:"7",nombre:"Bombilla pico de loro",descripcion:"Acero inoxidable, filtro desmontable.",precio:9500,stock:20,categoria:"Bombillas"},
+  {id:"8",nombre:"Bombilla de alpaca",descripcion:"Resorte flexible y cuerpo de alpaca.",precio:16500,stock:6,categoria:"Bombillas"},
+  {id:"9",nombre:"Bombilla con resorte",descripcion:"Filtro fino, no se tapa con yerba molida.",precio:7800,stock:3,categoria:"Bombillas"},
+  {id:"10",nombre:"Set matero completo",descripcion:"Mate, bombilla, yerbera y azucarera en bolso.",precio:64000,stock:3,categoria:"Sets"},
+  {id:"11",nombre:"Set viajero",descripcion:"Termo de 1 litro, mate y bombilla en funda.",precio:72500,stock:5,categoria:"Sets"},
+  {id:"12",nombre:"Kit de iniciación",descripcion:"Mate curado, bombilla y paquete de yerba.",precio:31000,stock:12,categoria:"Sets"},
+  {id:"13",nombre:"Termo acero 1 L",descripcion:"Mantiene el agua caliente hasta 24 horas.",precio:42000,stock:9,categoria:"Accesorios"},
+  {id:"14",nombre:"Yerbera de cuero",descripcion:"Cuero vacuno con cierre hermético.",precio:12000,stock:12,categoria:"Accesorios"},
+  {id:"15",nombre:"Azucarera de cuero",descripcion:"Hace juego con la yerbera.",precio:11000,stock:0,categoria:"Accesorios"}
+];
+const DEMO_N = [
+  {etiqueta:"Lanzamiento",titulo:"Mates de cerámica en tres colores",texto:"Livianos, esmaltados y listos para usar desde el primer mate.",arte:"mate cerámica"},
+  {etiqueta:"Tip",titulo:"Cómo curar tu mate",texto:"Yerba usada, agua tibia y 24 horas de paciencia. Te dejamos el paso a paso.",arte:"mate calabaza"},
+  {etiqueta:"Promo",titulo:"Sets con envío gratis",texto:"En todos los sets completos, durante el mes.",arte:"set matero"}
+];
+const PALETA = ["#f2d48a","#cfe3a0","#f1c3a0","#e6d3b3","#b7d2c4","#e9b8a8","#d9c98a","#cdbfe3"];
+const TONOS = ["#5f8f7a","#c8793f","#4b6a8a","#b0566a","#7a6aa8","#3f5d2c"];
+
+/* ---------- Ilustraciones (si el producto no tiene foto) ---------- */
+const SH = '<ellipse cx="100" cy="184" rx="50" ry="7" fill="rgba(0,0,0,.22)"/>';
+const STRAW = (x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d6dadd" stroke-width="5" stroke-linecap="round"/>`;
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h;}
+function ilustrar(p){
+  const k=(String(p.nombre||"")+" "+String(p.categoria||"")).toLowerCase();
+  const t=/terracota/.test(k)?TONOS[1]:/verde/.test(k)?TONOS[0]:TONOS[hash(k)%TONOS.length];
+  let g;
+  if(/bombilla/.test(k)) g=`<g transform="rotate(20 100 100)"><rect x="95" y="10" width="10" height="150" rx="5" fill="#d6dadd"/><rect x="97" y="10" width="3" height="150" rx="1.5" fill="#fff" opacity=".7"/><ellipse cx="100" cy="12" rx="9" ry="6" fill="#aab1b6"/><path d="M84 162c0-8 6-14 16-14s16 6 16 14c0 14-8 22-16 22s-16-8-16-22z" fill="#c4cace"/><path d="M90 158l20 22M110 158l-20 22M90 170l14 12M110 170l-14 12" stroke="#7e868c" stroke-width="1.4"/></g>`;
+  else if(/termo/.test(k)) g=`${SH}<rect x="66" y="48" width="68" height="134" rx="16" fill="${t}"/><rect x="66" y="92" width="68" height="10" fill="rgba(255,255,255,.18)"/><rect x="66" y="150" width="68" height="8" fill="rgba(0,0,0,.18)"/><rect x="74" y="26" width="52" height="26" rx="8" fill="#1b1d1a"/><rect x="84" y="14" width="32" height="14" rx="6" fill="#2b2e29"/><rect x="74" y="60" width="8" height="100" rx="4" fill="rgba(255,255,255,.22)"/>`;
+  else if(/yerbera|azucarera/.test(k)) g=`${SH}<rect x="52" y="74" width="96" height="108" rx="14" fill="#a9702f"/><path d="M60 92h80M60 164h80" stroke="#6b4519" stroke-width="2" stroke-dasharray="5 4"/><rect x="48" y="58" width="104" height="22" rx="8" fill="#3a2a18"/><circle cx="100" cy="128" r="21" fill="#f1e6cc"/><circle cx="100" cy="128" r="9" fill="#3f5d2c"/>`;
+  else if(/\bset\b|kit/.test(k)) g=`<path d="M64 100C64 52 136 52 136 100" fill="none" stroke="#4a3320" stroke-width="7" stroke-linecap="round"/><path d="M70 82c-4 24 8 38 30 38s34-14 30-38z" fill="#8a5a2b"/><ellipse cx="100" cy="82" rx="30" ry="9" fill="#3f5d2c"/>${STRAW(108,82,140,20)}<rect x="136" y="46" width="16" height="44" rx="5" fill="#2f4a3a"/><rect x="38" y="104" width="124" height="78" rx="14" fill="#6b4a2a"/><path d="M48 118h104M48 168h104" stroke="#3f2a14" stroke-width="2" stroke-dasharray="5 4"/><rect x="84" y="128" width="32" height="22" rx="5" fill="#d8bf8f"/>${SH.replace('cy="184"','cy="186"')}`;
+  else if(/cer[aá]mica/.test(k)) g=`${SH}<path d="M54 84C48 140 68 180 100 180s52-40 46-96z" fill="${t}"/><path d="M64 100C62 140 74 168 90 174" stroke="rgba(255,255,255,.35)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="84" rx="46" ry="13" fill="#f3efe6"/><ellipse cx="100" cy="85" rx="38" ry="9" fill="#3f5d2c"/><ellipse cx="100" cy="84" rx="26" ry="5" fill="#2a3d1d"/>${STRAW(114,85,150,26)}`;
+  else if(/madera|algarrobo|palo santo/.test(k)) g=`${SH}<path d="M50 78C40 134 60 182 100 182s60-48 50-104z" fill="#b98349"/><path d="M62 96c4 30 2 56 14 76M86 100c3 28 0 52 6 76M114 100c-3 28 0 52-6 76M138 96c-4 30-2 56-14 76" stroke="#8a5d2d" stroke-width="2.2" fill="none" opacity=".7"/><ellipse cx="100" cy="78" rx="52" ry="15" fill="#6f4a22"/><ellipse cx="100" cy="79" rx="42" ry="10" fill="#3f5d2c"/><ellipse cx="100" cy="78" rx="30" ry="6" fill="#2a3d1d"/>${STRAW(112,79,150,18)}`;
+  else g=`${SH}<path d="M52 80C40 132 60 180 100 180s60-48 48-100z" fill="#8a5a2b"/><path d="M64 96c-5 34 8 68 36 72M136 96c5 34-8 68-36 72M100 96v72" stroke="#5e3b17" stroke-width="1.6" fill="none" stroke-dasharray="4 4"/><ellipse cx="100" cy="80" rx="48" ry="14" fill="#d9d4c8"/><ellipse cx="100" cy="80" rx="40" ry="9" fill="#3f5d2c"/><ellipse cx="100" cy="79" rx="28" ry="5" fill="#2a3d1d"/>${STRAW(112,80,150,18)}`;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">${g}</svg>`;
 }
 
-function normType(t){
-  return String(t ?? "")
-    .replace(/\s+/g, "")
-    .toLowerCase();
+/* ---------- Datos ---------- */
+const $ = s => document.querySelector(s);
+const fmt = n => CONFIG.MONEDA + Number(n).toLocaleString("es-AR");
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let productos = [];
+let carrito = {};
+try{ carrito = JSON.parse(localStorage.getItem("carritoMates")||"{}"); }catch(e){}
+
+async function sb(path){
+  const r=await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/"+path,{cache:"no-store",headers:{apikey:CONFIG.SUPABASE_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_KEY}});
+  if(!r.ok)throw new Error(r.status);return r.json();
 }
-function validSplit(v){ return /^(\d+:\d{2}\.\d{1,2}|W\s?\d+)$/i.test(v.trim()); }
-
-function isIntervalWork(type){
-  return /\d+\s*[×x]\s*\d/i.test(type||"");
+function demoLeer(k,def){try{const d=JSON.parse(localStorage.getItem(k));if(Array.isArray(d))return d;}catch(e){}return def;}
+function textoPara(hex){
+  const h=(hex||"#fff").replace("#","");const n=parseInt(h.length===3?h.replace(/./g,"$&$&"):h,16);
+  return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))>150?"#1b1d1a":"#f6efe2";
 }
-
-// Acepta "M:SS.d" o "H:MM:SS" y devuelve segundos totales.
-function toSecFlexible(s){
-  if(!s) return null;
-  const parts = String(s).trim().split(":");
-  if(parts.length===3){
-    const h=parseInt(parts[0],10)||0, m=parseInt(parts[1],10)||0, sec=parseFloat(parts[2])||0;
-    return h*3600+m*60+sec;
-  }
-  if(parts.length===2 && isTimeSplit(s)) return toSec(s);
-  return null;
+function aplicarMarca(a){
+  if(a)for(const k of ["negocio","lema","whatsapp","instagram"])if(a[k])CONFIG[k.toUpperCase()]=String(a[k]);
+  if(demo){CONFIG.WHATSAPP=CONFIG.WHATSAPP||"5492230000000";CONFIG.INSTAGRAM=CONFIG.INSTAGRAM||"tu_usuario";}
+  const n=CONFIG.NEGOCIO,m=n.match(/^(.+?)([A-Z][^A-Z\s]*)$/),wa=CONFIG.WHATSAPP,ig=CONFIG.INSTAGRAM;
+  $(".logo").innerHTML=m?esc(m[1])+"<span>"+esc(m[2])+"</span>":esc(n);
+  $(".tagline").textContent=CONFIG.LEMA;document.title=n;$("#fname").textContent=n;
+  $("#waLink").href=wa?`https://wa.me/${wa}`:"#";$("#waLink").hidden=!wa;
+  $("#igLink").href=ig?`https://instagram.com/${ig}`:"#";$("#igLink").hidden=!ig;
+  $("#igTxt").textContent=ig?"@"+ig:n;
+  $("#soc").innerHTML=(ig?`<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">Instagram @${esc(ig)}</a>`:"")+(wa?`<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:"");
+  $("#send").hidden=!wa;$("#sendIg").hidden=!ig;$("#cnote").hidden=!ig;
 }
-
-const TOL = 0.15; // 15% de tolerancia para redondeos manuales
-
-// Chequea el modo "suma": cada tramo es independiente, la suma de tiempos
-// (y de metros, si están todos cargados) tiene que dar el total.
-function checkSuma(totalMeters, totalSec, rows, secs){
-  if(totalSec){
-    const sumSec = secs.reduce((a,b)=>a+b,0);
-    const tolerancia = totalSec*TOL;
-    if(Math.abs(sumSec-totalSec) > tolerancia){
-      return {ok:false, msg:"la suma de los tiempos de los tramos ("+fmtSec(sumSec)+") no coincide con el Tiempo Total ("+fmtSec(totalSec)+")"};
-    }
-  }
-  const metersRows = rows.map(p=>p.meters||0);
-  const rowsWithMeters = metersRows.filter(m=>m>0).length;
-  if(totalMeters && rowsWithMeters===rows.length){
-    const sumMeters = metersRows.reduce((a,b)=>a+b,0);
-    const tolMeters = totalMeters*TOL;
-    if(Math.abs(sumMeters-totalMeters) > tolMeters){
-      return {ok:false, msg:"la suma de los metros de los tramos ("+sumMeters+"m) no coincide con los Metros Totales ("+totalMeters+"m)"};
-    }
-  }
-  return {ok:true};
-}
-
-// Chequea el modo "acumulado": es un solo trabajo continuo, el tiempo de
-// cada tramo es el acumulado hasta ese punto (va creciendo) y el último
-// tramo se tiene que acercar al Tiempo Total.
-function checkAcumulado(totalSec, secs){
-  for(let i=1;i<secs.length;i++){
-    if(secs[i] <= secs[i-1]){
-      return {ok:false, msg:"el tiempo del Tramo "+(i+1)+" no es mayor al del Tramo "+i+" (en un trabajo continuo el tiempo tiene que ir creciendo)"};
-    }
-  }
-  if(totalSec){
-    const last = secs[secs.length-1];
-    const tolerancia = totalSec*TOL;
-    if(Math.abs(last-totalSec) > tolerancia){
-      return {ok:false, msg:"el último tramo acumulado ("+fmtSec(last)+") no coincide con el Tiempo Total ("+fmtSec(totalSec)+")"};
-    }
-  }
-  return {ok:true};
-}
-
-/**
- * Verifica que los parciales cargados sean consistentes con el trabajo.
- * No pide que se elija un método a mano: prueba primero si los tramos
- * "suman" el total (trabajo tipo intervalo, con tramos independientes) y,
- * si eso no cierra, prueba si son un tiempo "acumulado" que va creciendo
- * (un solo trabajo continuo). Sólo marca error si NINGUNO de los dos cierra.
- */
-function validateParciales(totalMeters, totalTimeStr, parciales){
-  const rows = (parciales||[]).filter(p=>p && p.time);
-  if(rows.length<2) return {ok:true};
-  const secs = rows.map(p=>isTimeSplit(p.time)?toSec(p.time):null);
-  if(secs.some(s=>s===null)) return {ok:true};
-
-  const totalSec = toSecFlexible(totalTimeStr);
-
-  const sumaResult = checkSuma(totalMeters, totalSec, rows, secs);
-  if(sumaResult.ok) return {ok:true, mode:"suma"};
-
-  const acumResult = checkAcumulado(totalSec, secs);
-  if(acumResult.ok) return {ok:true, mode:"acumulado"};
-
-  return {
-    ok:false,
-    msg:"Los parciales no cierran de ninguna de las dos formas: ni sumados ("+sumaResult.msg+") ni acumulados ("+acumResult.msg+"). Revisá los tiempos/metros de los tramos."
-  };
-}
-
-function getRestSeconds(type){
-  if(!type) return 0;
-  const m=type.match(/(\d+)\s*[×x]\s*[^/]+\/\s*(\d+):(\d{2})\s*r/i);
-  if(!m) return 0;
-  const reps=parseInt(m[1],10);
-  if(!reps||reps<2) return 0;
-  const restSec=parseInt(m[2],10)*60+parseInt(m[3],10);
-  return (reps-1)*restSec;
-}
-
-function saveLS(){localStorage.setItem(LS_KEY,JSON.stringify(DB));}
-function loadLS(){try{const raw=localStorage.getItem(LS_KEY);if(raw){DB=JSON.parse(raw);return true;}}catch(e){}return false;}
-
-const API_URL = "https://script.google.com/macros/s/AKfycbxe0Lk4epbhLNCNeKDNr9ad7skw7wjIyGTigm1hKiNdCDxi56pP_aBPh71a00XNqhzFgg/exec";
-const SHEETS_TZ_OFFSET_MIN = 180; 
-
-function repairSheetValue(v){
-  if (typeof v !== "string") return v;
-  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z?$/);
-  if (!m) return stripTextSafe(v);
-  const [, yy, mo, dd, hh, mi, ss] = m;
-  const year = parseInt(yy, 10);
-
-  if (year === 1899 || year === 1900) {
-    let totalMin = parseInt(hh, 10) * 60 + parseInt(mi, 10);
-    totalMin -= SHEETS_TZ_OFFSET_MIN;
-    if (totalMin < 0) totalMin += 24 * 60;
-    const h = Math.floor(totalMin / 60), mnt = totalMin % 60;
-    const secStr = ss.padStart(2, "0");
-    return h > 0 ? `${h}:${String(mnt).padStart(2,"0")}:${secStr}` : `${mnt}:${secStr}`;
-  }
-  return `${yy}-${mo}-${dd}`;
-}
-
-function stripTextSafe(v){
-  return (typeof v === "string" && v.startsWith("'")) ? v.slice(1) : v;
-}
-
-function textSafe(v){
-  if (typeof v !== "string" || !v) return v;
-  return v.startsWith("'") ? v : "'" + v;
-}
-
-function sanitizeSession(s){
-  if (!s) return s;
-  s.iso = repairSheetValue(s.iso);
-  s.type = repairSheetValue(s.type);
-  s.split = repairSheetValue(s.split);
-  s.totaltime = repairSheetValue(s.totaltime);
-  s.usuario = stripTextSafe(s.usuario);
-  s.date = /^\d{4}-\d{2}-\d{2}$/.test(s.iso) ? fmtDate(s.iso) : repairSheetValue(s.date);
-  if (Array.isArray(s.parciales)){
-    s.parciales = s.parciales.map(p => p ? {
-      ...p,
-      time: repairSheetValue(p.time),
-      split: repairSheetValue(p.split)
-    } : p);
-  }
-  // Mantenemos las opciones de agua si las hay
-  s.medium = s.medium || "ergo";
-  s.boat = s.boat || "";
-  s.percentage = s.percentage || "";
-  return s;
-}
-
-function toApiSafeSession(entry){
-  return {
-    ...entry,
-    iso: textSafe(entry.iso),
-    type: textSafe(entry.type),
-    split: textSafe(entry.split),
-    totaltime: textSafe(entry.totaltime),
-    medium: textSafe(entry.medium),
-    boat: textSafe(entry.boat),
-    percentage: textSafe(entry.percentage),
-    parciales: Array.isArray(entry.parciales) ? entry.parciales.map(p => ({
-      ...p,
-      time: textSafe(p.time),
-      split: textSafe(p.split)
-    })) : entry.parciales
-  };
-}
-
-async function loadFromCloud() {
-  if (!API_URL) {
-    document.getElementById("api-status").textContent = "Falta configurar API_URL.";
+async function cargar(){
+  if(demo){
+    productos=demoLeer("mateclub_demo_p",DEMO_P).filter(p=>p.activo!==false);
+    renderNews(demoLeer("mateclub_demo_n",DEMO_N).filter(n=>n.activo!==false));
+    try{aplicarMarca(JSON.parse(localStorage.getItem("mateclub_demo_a")||"null"));}catch(e){}
     return;
   }
-  try {
-    document.getElementById("api-status").textContent = "Cargando desde Google Sheets...";
-    let remote = await postToApi("get");
-    if (remote === null) {
-      document.getElementById("api-status").textContent = "Error al conectar con Google Sheets.";
-      return;
-    }
-    if (remote && typeof remote === "object" && !Array.isArray(remote)) {
-      remote = remote.data || remote.sessions || remote.result || remote.rows || [];
-    }
-    if (!Array.isArray(remote)) {
-      throw new Error("Respuesta inválida del servidor.");
-    }
-
-    DB = remote.map(s => {
-      s.meters = Number(s.meters) || 0;
-      return sanitizeSession(s);
-    });
-    refresh();
-    document.getElementById("api-status").textContent = "Conectado a " + shortUrl(API_URL);
-
-  } catch (err) {
-    console.error("Error al cargar datos:", err);
-    document.getElementById("api-status").textContent = "Error de carga: " + err.message;
-  }
-}
-
-async function postToApi(action,payload){
-  if(!API_URL) return null;
   try{
-    const auth = action==="login" ? {} : {
-      _usuario: currentUser?currentUser.usuario:"",
-      _role: currentUser?currentUser.role:""
-    };
-    const res=await fetch(API_URL,{
-      method:"POST",
-      body:JSON.stringify({action,...auth,...payload})
-    });
-    if(!res.ok){
-      throw new Error("El servidor respondió con un error ("+res.status+").");
-    }
-    const text=await res.text();
-    if(!text) return null;
-    try{
-      return JSON.parse(text);
-    }catch(e){
-      throw new Error("La respuesta del servidor no es JSON válido.");
-    }
-  }catch(err){
-    console.error("Error de conexión con la API:",err);
-    showToast("Se guardó local pero no se pudo sincronizar con Sheets.");
-    return null;
+    const rows=await sb("productos?select=*&activo=eq.true&order=categoria.asc,nombre.asc");
+    productos=rows.map(o=>({...o,id:String(o.id),precio:Number(o.precio)||0,stock:Number(o.stock)||0}));
+  }catch(e){
+    console.error(e);
+    $("#cats").innerHTML='<div class="state">No se pudieron cargar los productos. Probá de nuevo en unos minutos.</div>';
   }
+  try{renderNews(await sb("novedades?select=*&activo=eq.true&order=creado.desc"));}catch(e){renderNews([]);}
+  try{const a=await sb("ajustes?select=*&id=eq.1");aplicarMarca(a[0]);}catch(e){}
 }
 
-function shortUrl(u){
-  const m=u.match(/\/s\/([^/]+)\//);
-  return m?"…"+m[1].slice(-6)+"/exec":u;
-}
-
-let chartFilter="avg_z2",tableFilter="todos",areaChart=null,lastSorted=[];
-let TYPE_LABELS={}; 
-let histDateFrom="", histDateTo=""; 
-
-function loadStoredAuth(){
-  try{
-    const raw=localStorage.getItem(AUTH_KEY);
-    if(raw) return JSON.parse(raw);
-  }catch(e){}
-  return null;
-}
-
-function showRegisterMode(){
-  document.getElementById("login-mode").style.display="none";
-  document.getElementById("register-mode").style.display="block";
-  document.getElementById("register-err").textContent="";
-}
-
-function showLoginMode(){
-  document.getElementById("register-mode").style.display="none";
-  document.getElementById("login-mode").style.display="block";
-  document.getElementById("login-err").textContent="";
-}
-
-async function doRegister(){
-  const usuario=document.getElementById("reg-user").value.trim();
-  const pass=document.getElementById("reg-pass").value;
-  const pass2=document.getElementById("reg-pass2").value;
-  const inviteCode=document.getElementById("reg-invite").value.trim();
-  const errEl=document.getElementById("register-err");
-  errEl.textContent="";
-
-  if(!usuario || usuario.length<3){ errEl.textContent="El usuario tiene que tener al menos 3 caracteres."; return; }
-  if(!pass || pass.length<4){ errEl.textContent="La contraseña tiene que tener al menos 4 caracteres."; return; }
-  if(pass!==pass2){ errEl.textContent="Las contraseñas no coinciden."; return; }
-
-  errEl.textContent="Creando cuenta...";
-  const res=await postToApi("register",{usuario,pass,inviteCode});
-  if(!res || !res.ok){
-    errEl.textContent=(res && res.msg) || "No se pudo crear la cuenta.";
-    return;
-  }
-
-  document.getElementById("reg-user").value="";
-  document.getElementById("reg-pass").value="";
-  document.getElementById("reg-pass2").value="";
-  document.getElementById("reg-invite").value="";
-  showToast("Cuenta creada ✓ Iniciá sesión.");
-  showLoginMode();
-  document.getElementById("login-user").value=usuario;
-}
-
-async function doLogin(){
-  const usuario=document.getElementById("login-user").value.trim();
-  const pass=document.getElementById("login-pass").value;
-  const errEl=document.getElementById("login-err");
-  errEl.textContent="";
-  if(!usuario || !pass){ errEl.textContent="Completá usuario y contraseña."; return; }
-
-  errEl.textContent="Verificando...";
-  const res=await postToApi("login",{usuario,pass});
-  if(!res || !res.ok){
-    errEl.textContent=(res && res.msg) || "Usuario o contraseña incorrectos.";
-    return;
-  }
-  currentUser={usuario:res.usuario||usuario, role:res.role||"atleta"};
-  localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
-  document.getElementById("login-err").textContent="";
-  document.getElementById("login-user").value="";
-  document.getElementById("login-pass").value="";
-  await startApp();
-}
-
-function doLogout(){
-  localStorage.removeItem(AUTH_KEY);
-  currentUser=null;
-  athleteFilter="todos";
-  document.getElementById("login-overlay").classList.remove("hide");
-  document.getElementById("user-bar").style.display="none";
-}
-
-function applyRoleUI(){
-  const isCoach = currentUser && currentUser.role==="profesor";
-  document.body.classList.toggle("role-coach", !!isCoach);
-  document.body.classList.toggle("role-athlete", !isCoach);
-
-  document.getElementById("home-coach").style.display = isCoach ? "block":"none";
-  document.getElementById("home-athlete").style.display = isCoach ? "none":"block";
-  document.getElementById("nav-settings").style.display = isCoach ? "" : "none";
-  if(!isCoach && document.getElementById("settings").classList.contains("active")){
-    changePage("home");
-  }
-
-  document.getElementById("user-bar").style.display="flex";
-  document.getElementById("user-who").innerHTML =
-    (currentUser?currentUser.usuario:"") + `<span class="roleTag">${isCoach?"Profesor":"Atleta"}</span>`;
-
-  setHomeGreeting();
-
-  document.getElementById("athlete-filter-wrap").style.display = "none";
-  document.getElementById("hist-athlete-filter-wrap").style.display = isCoach ? "block":"none";
-  document.getElementById("race-add-row").style.display = isCoach ? "grid":"none";
-  document.getElementById("race-add-btn").style.display = isCoach ? "flex":"none";
-  document.getElementById("excel-import-wrap").style.display = isCoach ? "block":"none";
-  document.getElementById("reset-db-wrap").style.display = isCoach ? "block":"none";
-
-  if(isCoach) renderApodoList();
-}
-
-function setAthleteFilter(v){ athleteFilter=v; refresh(); }
-
-let ALL_USERS=[]; 
-async function loadUsers(){
-  const res=await postToApi("getUsers",{});
-  let list=[];
-  if(Array.isArray(res)) list=res;
-  else if(res && Array.isArray(res.users)) list=res.users;
-  else if(res && Array.isArray(res.data)) list=res.data;
-
-  ALL_USERS=list
-    .map(u=>typeof u==="string" ? {usuario:u, role:"atleta"} : {usuario:u.usuario||u.user||"", role:u.role||"atleta"})
-    .filter(u=>u.usuario);
-}
-
-function knownAthletes(){
-  const fromUsers=ALL_USERS.filter(u=>u.role!=="profesor").map(u=>u.usuario);
-  const fromDB=DB.map(w=>w.usuario).filter(Boolean);
-  return [...new Set([...fromUsers, ...fromDB])].sort();
-}
-
-function buildAthleteFilterOptions(){
-  const sels=[document.getElementById("athlete-filter-select"), document.getElementById("hist-athlete-filter-select")].filter(Boolean);
-  if(!sels.length) return;
-  const users=knownAthletes();
-  const opts=["todos",...users];
-  const html=opts.map(u=>`<option value="${u}"${athleteFilter===u?" selected":""}>${u==="todos"?"Todos los atletas":u}</option>`).join("");
-  sels.forEach(sel=>sel.innerHTML=html);
-}
-
-function setDateFilter(){
-  histDateFrom=document.getElementById("hist-date-from").value||"";
-  histDateTo=document.getElementById("hist-date-to").value||"";
-  refresh();
-}
-
-function visibleDB(){
-  if(!currentUser) return DB;
-  if(currentUser.role==="profesor"){
-    if(athleteFilter==="todos") return DB;
-    return DB.filter(w=>w.usuario===athleteFilter);
-  }
-  return DB.filter(w=>!w.usuario || w.usuario===currentUser.usuario);
-}
-
-async function startApp(){
-  document.getElementById("login-overlay").classList.add("hide");
-  applyRoleUI();
-  document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
-  addParcialRow();
-  await loadFromCloud();
-  await loadRaces();
-  await loadUsers();
-  refresh();
-  if(currentUser && currentUser.role==="profesor") renderApodoList();
-}
-
-async function init(){
-  currentUser = loadStoredAuth();
-  if(!currentUser){
-    document.getElementById("login-overlay").classList.remove("hide");
-    return;
-  }
-  await startApp();
-}
-
-window.addEventListener("DOMContentLoaded", init);
-
-function refresh(){
-  buildAthleteFilterOptions();
-  const sorted = [...visibleDB()].sort((a, b) =>
-    String(b?.iso || "").localeCompare(String(a?.iso || ""))
-);
-  lastSorted=sorted;
-  updateStats(sorted);buildChartFilters(sorted);buildTableFilters(sorted);buildChart(sorted);renderRows(sorted);
-  renderProgressCards(sorted);
-  updateCountdown();
-  if(currentUser && currentUser.role==="profesor") renderCoachHome();
-  document.getElementById("db-status").textContent="Guardado localmente · "+DB.length+" registros";
-  if(API_URL){
-    document.getElementById("api-status").textContent="Conectado a "+shortUrl(API_URL)+" · "+DB.length+" registros";
-  }else{
-    document.getElementById("api-status").textContent="Sin conectar — los datos se guardan solo en este navegador.";
-  }
-}
-
-const DATES_KEY="remo_dates_config";
-function loadDatesConfig(){
-  try{
-    const raw=localStorage.getItem(DATES_KEY);
-    if(raw) return JSON.parse(raw);
-  }catch(e){}
-  return {loadStart:""};
-}
-
-function saveDatesConfig(){
-  const loadStart=document.getElementById("load-start-input").value;
-  localStorage.setItem(DATES_KEY,JSON.stringify({loadStart}));
-  document.getElementById("dates-status").textContent="Bloque de carga guardado ✓";
-  updateCountdown();
-  showToast("Fecha actualizada.");
-}
-
-function getVisibleRaces(){
-  const isCoach = currentUser && currentUser.role==="profesor";
-  if(!isCoach) return RACES;
-  return RACES.filter(r=>!r.coachOwner || r.coachOwner===currentUser.usuario);
-}
-
-async function loadRaces(){
-  const res=await postToApi("getRaces",{});
-  let list = Array.isArray(res) ? res : (res && res.races) ? res.races : [];
-  RACES = list
-    .filter(r=>r && r.date)
-    .map(r=>({...r, date: repairSheetValue(r.date), name: stripTextSafe(r.name)}))
-    .filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date))
-    .sort((a,b)=>a.date.localeCompare(b.date));
-  renderRaces();
-  updateCountdown();
-}
-
-async function saveRacesToCloud(){
-  const safeRaces = RACES.map(r=>({...r, name: textSafe(r.name), date: textSafe(r.date)}));
-  await postToApi("saveRaces",{races:safeRaces});
-}
-
-async function addRace(){
-  if(!currentUser || currentUser.role!=="profesor"){ showToast("Sólo el profesor puede cargar regatas."); return; }
-  const name=document.getElementById("race-name-input").value.trim();
-  const date=document.getElementById("race-date-new-input").value;
-  if(!name || !date){ showToast("Completá nombre y fecha de la regata."); return; }
-  RACES.push({id:Date.now().toString(36), name, date, coachOwner:currentUser.usuario});
-  RACES.sort((a,b)=>a.date.localeCompare(b.date));
-  document.getElementById("race-name-input").value="";
-  document.getElementById("race-date-new-input").value="";
-  document.getElementById("races-status").textContent="Guardando regata...";
-  await saveRacesToCloud();
-  renderRaces();
-  updateCountdown();
-  document.getElementById("races-status").textContent="Regata guardada ✓";
-  showToast("Regata agregada.");
-}
-
-async function deleteRace(id){
-  if(!currentUser || currentUser.role!=="profesor"){ showToast("Sólo el profesor puede borrar regatas."); return; }
-  const race=RACES.find(r=>r.id===id);
-  if(race && race.coachOwner && race.coachOwner!==currentUser.usuario){
-    showToast("Esa regata pertenece a otro entrenador.");
-    return;
-  }
-  RACES = RACES.filter(r=>r.id!==id);
-  await saveRacesToCloud();
-  renderRaces();
-  updateCountdown();
-  showToast("Regata eliminada.");
-}
-
-function renderRaces(){
-  const el=document.getElementById("races-list");
-  if(!el) return;
-  const isCoach = currentUser && currentUser.role==="profesor";
-  const visible=getVisibleRaces();
-  if(!visible.length){ el.innerHTML=`<div class="emptyMsg">Todavía no hay regatas cargadas.</div>`; return; }
-  const today=new Date(); today.setHours(0,0,0,0);
-  el.innerHTML = visible.map(r=>{
-    const d=new Date(r.date+"T00:00:00");
-    const diff=Math.round((d-today)/86400000);
-    const daysTxt = diff>0 ? `Faltan ${diff}d` : (diff===0 ? "¡Es hoy!" : "Ya pasó");
-    return `<div class="raceItem">
-      <div class="raceInfo"><div class="raceName">${r.name}</div><div class="raceDate">${fmtDate(r.date)}</div></div>
-      <div class="raceDays">${daysTxt}</div>
-      ${isCoach?`<button class="iconBtn delBtn" onclick="deleteRace('${r.id}')" title="Eliminar">✕</button>`:''}
-    </div>`;
+/* ---------- Render ---------- */
+function renderCats(){
+  if(!productos.length)return;
+  const cats=[...new Set(productos.map(p=>p.categoria||"Productos"))];
+  let k=0;
+  $("#cats").innerHTML=cats.map((c,ci)=>{
+    const lista=productos.filter(p=>(p.categoria||"Productos")===c);
+    return `<div class="cat"><div class="cat-h"><i></i><h3>${esc(c)}</h3>
+      <div class="arrows"><button class="arr" data-s="${ci}" data-d="-1" aria-label="Anterior">←</button><button class="arr" data-s="${ci}" data-d="1" aria-label="Siguiente">→</button></div></div>
+      <div class="slider" data-i="${ci}">${lista.map(p=>{
+        const col=p.color||PALETA[k++%PALETA.length],t=textoPara(col),sin=p.stock<=0,poco=!sin&&p.stock<=3;
+        return `<article class="pcard"><div class="pimg">${p.imagen?`<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy" draggable="false">`:ilustrar(p)}
+          <span class="stag ${sin?"out":poco?"low":""}">${sin?"Sin stock":poco?"Últimas "+p.stock:"Disponible"}</span></div>
+          <div class="pdesc" style="--c:${esc(col)};--t:${t}"><strong>${esc(p.nombre)}</strong><p>${esc(p.descripcion)}</p>
+          <div class="pfoot"><span class="price">${fmt(p.precio)}</span><button class="add" data-id="${esc(p.id)}" ${sin?"disabled":""} aria-label="Agregar ${esc(p.nombre)} al carrito">+</button></div></div></article>`;}).join("")}</div></div>`;
   }).join("");
-}
-
-function updateCountdown(){
-  const cfg=loadDatesConfig();
-  document.getElementById("load-start-input").value=cfg.loadStart||"";
-
-  const today=new Date();
-  today.setHours(0,0,0,0);
-
-  const upcoming=getVisibleRaces().filter(r=>{
-    const d=new Date(r.date+"T00:00:00");
-    return Math.round((d-today)/86400000) >= 0;
-  }).sort((a,b)=>a.date.localeCompare(b.date));
-
-  const heroEl=document.getElementById("race-hero");
-  if(heroEl){
-    const nameEl=document.getElementById("race-hero-name");
-    const dateEl=document.getElementById("race-hero-date");
-    const daysEl=document.getElementById("race-hero-days");
-    if(upcoming.length){
-      const next=upcoming[0];
-      const diffDays=Math.round((new Date(next.date+"T00:00:00")-today)/86400000);
-      heroEl.classList.remove("empty");
-      heroEl.classList.toggle("today", diffDays===0);
-      nameEl.textContent=next.name;
-      dateEl.textContent=fmtDate(next.date);
-      daysEl.textContent = diffDays===0 ? "¡Es hoy!" : (diffDays===1 ? "Falta 1 día" : `Faltan ${diffDays} días`);
-    }else{
-      heroEl.classList.add("empty");
-      heroEl.classList.remove("today");
-      nameEl.textContent="Sin regatas cargadas";
-      dateEl.textContent="Tu entrenador todavía no cargó ninguna.";
-      daysEl.textContent="---";
-    }
-  }
-
-  const weekEl=document.getElementById("load-week");
-  if(cfg.loadStart){
-    const start=new Date(cfg.loadStart+"T00:00:00");
-    const diffDays=Math.round((today-start)/86400000);
-    const week=Math.floor(diffDays/7)+1;
-    weekEl.textContent = week>0 ? week : (diffDays<0?"—":"1");
-  }else{
-    weekEl.textContent="---";
-  }
-}
-
-function renderCoachHome(){
-  const athletes=knownAthletes();
-  const athEl=document.getElementById("coach-stat-athletes");
-  if(!athEl) return; 
-  athEl.textContent=athletes.length;
-
-  const today=new Date(); today.setHours(0,0,0,0);
-  const sessions7=DB.filter(w=>{
-    if(!w.iso) return false;
-    const diff=Math.round((today-new Date(w.iso+"T00:00:00"))/86400000);
-    return diff>=0 && diff<7;
-  }).length;
-  document.getElementById("coach-stat-sessions7").textContent=sessions7;
-
-  const upcoming=getVisibleRaces().filter(r=>{
-    const d=new Date(r.date+"T00:00:00");
-    return Math.round((d-today)/86400000) >= 0;
-  }).sort((a,b)=>a.date.localeCompare(b.date));
-  document.getElementById("coach-days-to-race").textContent =
-    upcoming.length ? Math.round((new Date(upcoming[0].date+"T00:00:00")-today)/86400000) : "---";
-
-  const cfg=loadDatesConfig();
-  const weekEl=document.getElementById("coach-load-week");
-  if(cfg.loadStart){
-    const start=new Date(cfg.loadStart+"T00:00:00");
-    const diffDays=Math.round((today-start)/86400000);
-    const week=Math.floor(diffDays/7)+1;
-    weekEl.textContent = week>0 ? week : (diffDays<0?"—":"1");
-  }else{
-    weekEl.textContent="---";
-  }
-
-  const listEl=document.getElementById("team-list");
-  if(!athletes.length){
-    listEl.innerHTML=`<div class="emptyMsg">Todavía no hay atletas registrados.</div>`;
-    return;
-  }
-  listEl.innerHTML=athletes.map(u=>{
-    const rows=DB.filter(w=>w.usuario===u).sort((a,b)=>String(b.iso||"").localeCompare(String(a.iso||"")));
-    const last=rows[0];
-    const lastTxt=last?`${last.date} · ${last.type}`:"Sin sesiones";
-    const safeU=u.replace(/'/g,"&#39;");
-    return `<div class="teamAthleteCard" onclick="viewAthlete('${safeU}')">
-      <div>
-        <div class="name">${u}</div>
-        <div class="meta">${rows.length} sesion${rows.length!==1?'es':''}</div>
-        <div class="lastSession">${lastTxt}</div>
-      </div>
-      <div class="goBtn">Ver →</div>
-    </div>`;
-  }).join("");
-}
-
-function viewAthlete(usuario){
-  athleteFilter=usuario;
-  changePage("historial");
-}
-
-function renderProgressCards(sorted){
-  const todayIso = new Date().toISOString().slice(0,10);
-  const todayEl = document.getElementById("prog-today");
-  const cmpEl = document.getElementById("prog-compare");
-  if(!todayEl || !cmpEl) return;
-
-  const todaySessions = sorted.filter(w=>w.iso===todayIso);
-  if(!todaySessions.length){
-    todayEl.innerHTML = `<div class="progTitle">Entrenamiento de hoy</div><div class="progEmpty">Todavía no cargaste nada hoy.</div>`;
-    cmpEl.innerHTML = `<div class="progTitle">Vs. la vez anterior</div><div class="progEmpty">Cargá el entrenamiento de hoy para comparar.</div>`;
-    return;
-  }
-
-  const today = todaySessions[0];
-  todayEl.innerHTML = `<div class="progTitle">Entrenamiento de hoy</div>
-    <div class="progType">${today.type}</div>
-    <div class="progVal">${today.split||'—'} /500m</div>`;
-
-  const prev = sorted.find(w=>w.iso!==todayIso && w.iso<todayIso && normType(w.type)===normType(today.type) && (w.usuario||'')===(today.usuario||''));
-
-  if(!prev || !isTimeSplit(today.split) || !isTimeSplit(prev.split)){
-    cmpEl.innerHTML = `<div class="progTitle">Vs. la vez anterior</div><div class="progEmpty">Sin un registro previo igual para comparar.</div>`;
-    return;
-  }
-
-  const diffSec = toSec(today.split) - toSec(prev.split); 
-  const better = diffSec < 0;
-  const diffTxt = (better?"-":"+") + fmtSec(Math.abs(diffSec)).replace(/^0:/,'') + "/500m";
-
-  let parcialTxt = "";
-  if(today.parciales && prev.parciales && today.parciales.length && prev.parciales.length){
-    const n = Math.min(today.parciales.length, prev.parciales.length);
-    let diffs=[];
-    for(let i=0;i<n;i++){
-      const a=today.parciales[i], b=prev.parciales[i];
-      if(a && b && isTimeSplit(a.split) && isTimeSplit(b.split)){
-        diffs.push(toSec(a.split)-toSec(b.split));
-      }
-    }
-    if(diffs.length){
-      const avg = diffs.reduce((x,y)=>x+y,0)/diffs.length;
-      parcialTxt = `<div class="progDiff ${avg<0?'better':'worse'}" style="font-size:11px;">Parciales: ${(avg<0?"-":"+")+fmtSec(Math.abs(avg)).replace(/^0:/,'')} en promedio</div>`;
-    }
-  }
-
-  cmpEl.innerHTML = `<div class="progTitle">Vs. "${prev.date}"</div>
-    <div class="progType">${today.type}</div>
-    <div class="progVal">${prev.split} → ${today.split}</div>
-    <div class="progDiff ${better?'better':'worse'}">${better?'▼':'▲'} ${diffTxt}</div>
-    ${parcialTxt}`;
-}
-
-function updateStats(sorted){
-  const totalM = sorted.reduce((a, b) => a + (Number(b.meters) || 0), 0);
-  const rows2k = sorted.filter(w => {
-    const is2k = Number(w.meters) === 2000;
-    const isTest = String(w.cat || "").trim().toLowerCase() === "test";
-    const hasValidSplit = isTimeSplit(w.split);
-    return is2k && isTest && hasValidSplit;
-  });
-  
-  let best2kSplit = null;
-  let best2kTotal = null;
-
-  if (rows2k.length > 0) {
-    const times2k = rows2k.map(w => {
-      const splitSec = toSec(w.split);
-      let totalSec = splitSec * 4; 
-      if (w.totaltime && isTimeSplit(w.totaltime)) {
-        totalSec = toSec(w.totaltime);
-      }
-      return { splitSec, totalSec };
-    });
-
-    const bestRow = times2k.reduce((min, cur) => cur.totalSec < min.totalSec ? cur : min, times2k[0]);
-    best2kSplit = bestRow.splitSec;
-    best2kTotal = bestRow.totalSec;
-  }
-
-  document.getElementById("stat-dist").textContent = (totalM / 1000).toFixed(1) + "k";
-  document.getElementById("stat-sessions").textContent = sorted.length;
-  document.getElementById("stat-avg").textContent = best2kSplit ? fmtSec(best2kSplit) : "---";
-  document.getElementById("stat-best").textContent = best2kTotal ? fmtSec(best2kTotal) : "---";
-}
-
-function buildTypeLabelMap(sorted){
-  const map={};
-  sorted.forEach(w=>{
-    const key=normType(w.type);
-    if(key && !(key in map)) map[key]=(w.type||key).trim();
-  });
-  return map;
-}
-
-function buildChartFilters(sorted){
-  TYPE_LABELS=buildTypeLabelMap(sorted);
-  const types=[...new Set(sorted.filter(w=>isTimeSplit(w.split)).map(w=>normType(w.type)))]
-    .sort((a,b)=>(TYPE_LABELS[a]||a).localeCompare(TYPE_LABELS[b]||b,"es"));
-  const opts=["avg_z1","avg_z2",...types];
-  const sel=document.getElementById("chart-filter-select");
-  const labels={avg_z1:"Promedio Zona 1",avg_z2:"Promedio Zona 2",...TYPE_LABELS};
-  sel.innerHTML=opts.map(t=>`<option value="${t}"${chartFilter===t?" selected":""}>${labels[t]||t}</option>`).join("");
-}
-
-function buildTableFilters(sorted){
-  TYPE_LABELS=buildTypeLabelMap(sorted);
-  const types=[...new Set(sorted.map(w=>normType(w.type)))]
-    .sort((a,b)=>(TYPE_LABELS[a]||a).localeCompare(TYPE_LABELS[b]||b,"es"));
-  const opts=["todos",...types];
-  const sel=document.getElementById("table-filter-select");
-  sel.innerHTML=opts.map(t=>`<option value="${t}"${tableFilter===t?" selected":""}>${t==="todos"?"Todos los ejercicios":(TYPE_LABELS[t]||t)}</option>`).join("");
-}
-
-function matchesZone(w,zoneCat){
-  if(w.cat===zoneCat) return true;
-  if(zoneCat==="z2" && w.cat==="steady") return true;
-  return false;
-}
-
-function buildChart(sorted){
-  const isZoneAvg = chartFilter==="avg_z1" || chartFilter==="avg_z2";
-  const canvas=document.getElementById("areaChart");
-  if(!canvas) return;
-  const ctx=canvas.getContext("2d");
-
-  let data, color, label;
-  if(isZoneAvg){
-    const zoneCat = chartFilter==="avg_z1" ? "z1" : "z2";
-    data=sorted.filter(w=>isTimeSplit(w.split) && matchesZone(w,zoneCat));
-    data=[...data].sort((a,b)=>a.iso.localeCompare(b.iso));
-    const meta=CAT[zoneCat];
-    color=meta.color;
-    label="Tendencia de paso — "+meta.label;
-  }else{
-    data=sorted.filter(w=>isTimeSplit(w.split) && normType(w.type)===chartFilter);
-    data=[...data].sort((a,b)=>a.iso.localeCompare(b.iso));
-    color="#c1793c";
-    label="Tendencia de paso — "+(TYPE_LABELS[chartFilter]||chartFilter);
-  }
-  document.getElementById("chart-label").textContent=label;
-
-  if(areaChart) areaChart.destroy();
-  areaChart=new Chart(ctx,{
-    type:"line",
-    data:{
-      labels:data.map(w=>w.date),
-      datasets:[{
-        data:data.map(w=>toSec(w.split)),
-        borderColor:color,
-        backgroundColor:color+"22",
-        fill:true,
-        tension:0.3,
-        pointRadius:3,
-        pointBackgroundColor:data.map(w=>(CAT[w.cat]||CAT.steady).color),
-        pointHoverRadius:5,
-        borderWidth:2
-      }]
-    },
-    options:{
-      responsive:true,
-      plugins:{
-        legend:{display:false},
-        tooltip:{
-          callbacks:{
-            label:ctx=>{
-              const w=data[ctx.dataIndex];
-              const lines=[`Split: ${fmtSec(ctx.parsed.y)} /500m`,`Distancia: ${w.meters.toLocaleString()}m`];
-              if(w.totaltime) lines.push(`T. Total: ${w.totaltime}`);
-              else lines.push(`T. Total: ${fmtTotal(toSec(w.split)*w.meters/500+getRestSeconds(w.type))}`);
-              if(w.spm) lines.push(`SPM: ${w.spm}`);
-              return lines;
-            },
-            title:ctx=>{
-              const w=data[ctx[0].dataIndex];
-              return w.date+" – "+w.type;
-            }
-          }
-        }
-      },
-      scales:{
-        y:{reverse:true,ticks:{callback:v=>fmtSec(v),font:{size:9},color:"#8a7f6c"},grid:{color:"#efe8d9"},border:{display:false}},
-        x:{ticks:{font:{size:7},maxRotation:50,color:"#8a7f6c"},grid:{display:false},border:{display:false}}
-      }
-    }
+  document.querySelectorAll(".add").forEach(b=>b.onclick=()=>agregar(b.dataset.id));
+  document.querySelectorAll(".arr").forEach(b=>b.onclick=()=>{document.querySelector(`.slider[data-i="${b.dataset.s}"]`).scrollBy({left:+b.dataset.d*310,behavior:"smooth"});});
+  document.querySelectorAll(".slider").forEach(s=>{
+    let down=false,sx=0,sl=0;
+    s.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.target.closest("button"))return;down=true;sx=e.pageX;sl=s.scrollLeft;s.classList.add("drag");});
+    addEventListener("pointerup",()=>{down=false;s.classList.remove("drag");});
+    s.addEventListener("pointermove",e=>{if(down)s.scrollLeft=sl-(e.pageX-sx);});
   });
 }
-
-function renderRows(sorted){
-  let data=[...sorted];
-  if(histDateFrom) data=data.filter(w=>String(w.iso||"")>=histDateFrom);
-  if(histDateTo) data=data.filter(w=>String(w.iso||"")<=histDateTo);
-  if(tableFilter!=="todos") data=data.filter(w=>normType(w.type)===tableFilter);
-  document.getElementById("result-count").textContent=data.length===sorted.length?"":data.length+" resultado"+(data.length!==1?"s":"");
-  if(!data.length){document.getElementById("rows").innerHTML=`<div class="emptyMsg">Sin sesiones para este filtro.</div>`;return;}
-
-  document.getElementById("rows").innerHTML=data.map((w,i)=>{
-    const meta=CAT[w.cat]||CAT.steady;
-
-    let totalDisp="—";
-    if(w.totaltime){totalDisp=w.totaltime;}
-    else if(isTimeSplit(w.split)){
-      const rowingSec=toSec(w.split)*w.meters/500;
-      totalDisp=fmtTotal(rowingSec+getRestSeconds(w.type));
-    }
-
-    const hasPar=w.parciales&&w.parciales.length>0;
-    const uid="r"+i+"_"+(w.iso?.replace(/-/g,'')||'');
-    const safeType=w.type?.replace(/'/g,"&#39;")||'';
-
-    let detailHTML='';
-    if(hasPar){
-      detailHTML=`<div class="splitDetailHeader"><span>#</span><span>T. acum.</span><span>Metros</span><span>/500m</span><span>SPM</span></div>
-        ${w.parciales.map((p)=>`<div class="splitDetailRow">
-          <span>${p.label||'—'}</span>
-          <span>${p.time||'—'}</span>
-          <span>${p.meters?(p.meters.toLocaleString()+'m'):'—'}</span>
-          <span>${p.split||'—'}</span>
-          <span>${p.spm||'—'}</span>
-        </div>`).join('')}`;
-    }
-
-    const isCoach = currentUser && currentUser.role==="profesor";
-    const ownerTxt = isCoach && w.usuario ? `<div class="sessionOwner">${w.usuario}</div>` : '';
-    const safeUser = (w.usuario||'').replace(/'/g,"&#39;");
-
-    let chipsHTML = `
-      <div class="chip"><span class="chipLbl">Metros</span><span class="chipVal">${w.meters.toLocaleString()}m</span></div>
-      <div class="chip"><span class="chipLbl">Total</span><span class="chipVal">${totalDisp}</span></div>
-      <div class="chip"><span class="chipLbl">SPM</span><span class="chipVal">${w.spm||'—'}</span></div>
-    `;
-
-    if (w.medium === 'agua') {
-      chipsHTML += `
-        <div class="chip"><span class="chipLbl">Bote</span><span class="chipVal">${w.boat || 'Single'}</span></div>
-        <div class="chip"><span class="chipLbl">% Coach</span><span class="chipVal">${w.percentage ? w.percentage + '%' : '—'}</span></div>
-      `;
-    }
-
-    return `<div class="sessionCard compact" style="--cat-color:${meta.color}">
-      <div class="sessionTop">
-        <div class="sessionDateRow">
-          <span class="sessionDate">${w.date}</span>
-          ${ownerTxt}
-        </div>
-        <div class="sessionActions">
-          <button class="editBtn iconBtn" onclick="editSession('${w.iso}','${safeType}',${w.meters},'${safeUser}')" title="Editar">✎</button>
-          <button class="delBtn iconBtn" onclick="deleteSession('${w.iso}','${safeType}',${w.meters},'${safeUser}')" title="Eliminar">✕</button>
-        </div>
-      </div>
-
-      <div class="sessionHeadRow">
-        <div class="sessionTypeCol">
-          <div class="sessionType">${w.type}</div>
-          <span class="tag" style="background:${meta.bg};color:${meta.color};">${meta.label}</span>
-        </div>
-        <div class="sessionSplitBig">
-          <span class="val">${w.split}</span>
-          <span class="unit">/500m</span>
-        </div>
-      </div>
-
-      <div class="sessionChips">
-        ${chipsHTML}
-      </div>
-
-      ${hasPar ? `
-        <button class="expandBtn" id="eb-${uid}" onclick="toggleDetail('${uid}', ${w.parciales.length})">▸ Ver ${w.parciales.length} split${w.parciales.length!==1?'s':''}</button>
-        <div class="sessionExpand" id="det-${uid}">
-          <div>
-            <div class="splitDetail">${detailHTML}</div>
-          </div>
-        </div>
-      ` : ''}
-    </div>`;
-  }).join("");
+function renderNews(list){
+  const sec=$("#novedades");
+  if(!list.length){sec.hidden=true;return;}
+  $("#mosaic").innerHTML=Array(14).fill("NUEVO!").map(t=>`<span>${t}</span>`).join("");
+  $("#ncols").innerHTML=list.slice(0,3).map((n,i)=>`<article class="ncard"><div class="tg"><i></i><span>${esc(n.etiqueta||"Novedad")}</span></div>
+    <h4>${esc(n.titulo)}</h4><p>${esc(n.texto)}</p>
+    <div class="nimg" style="background:${PALETA[(i*2+1)%PALETA.length]}">${n.imagen?`<img src="${esc(n.imagen)}" alt="${esc(n.titulo)}" loading="lazy">`:`<div>${ilustrar({nombre:n.arte||n.titulo})}</div>`}</div></article>`).join("");
 }
 
-function toggleDetail(uid, count){
-  const d=document.getElementById('det-'+uid);
-  const b=document.getElementById('eb-'+uid);
-  if(!d || !b) return;
-  const open=d.classList.toggle('show');
-  b.classList.toggle('open',open);
-  
-  if(count !== undefined) {
-    const label = count !== 1 ? 'splits' : 'split';
-    b.textContent = (open ? '▾ Ocultar' : '▸ Ver') + ' ' + count + ' ' + label;
-  } else {
-    const num=b.textContent.match(/\d+/)?.[0]||'';
-    const label=`split${num!='1'?'s':''}`;
-    b.textContent=(open?'▾ Ocultar':'▸ Ver')+' '+num+' '+label;
-  }
+/* ---------- Carrito ---------- */
+function guardar(){try{localStorage.setItem("carritoMates",JSON.stringify(carrito));}catch(e){}renderCarrito();}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800);}
+function agregar(id){
+  const p=productos.find(x=>String(x.id)===String(id));if(!p)return;
+  const a=carrito[id]||0;
+  if(a>=p.stock){toast("No hay más stock de este producto");return;}
+  carrito[id]=a+1;guardar();toast(p.nombre+" agregado al carrito");
+}
+function cambiar(id,d){
+  const p=productos.find(x=>String(x.id)===String(id));const n=(carrito[id]||0)+d;
+  if(n<=0)delete carrito[id];else if(p&&n<=p.stock)carrito[id]=n;guardar();
+}
+function lineas(){return Object.keys(carrito).map(id=>{const p=productos.find(x=>String(x.id)===id);return p&&p.stock>0?{p,q:Math.min(carrito[id],p.stock),id}:null;}).filter(Boolean);}
+function mensaje(){
+  const L=lineas(),total=L.reduce((a,l)=>a+l.p.precio*l.q,0);
+  const n=$("#nombre").value.trim(),nt=$("#nota").value.trim();
+  return `Hola! Quiero hacer un pedido:\n\n${L.map(l=>`• ${l.q} x ${l.p.nombre} — ${fmt(l.p.precio*l.q)}`).join("\n")}\n\nTotal: ${fmt(total)}`+(n?`\nNombre: ${n}`:"")+(nt?`\nNota: ${nt}`:"")+"\n\n¿Cómo coordinamos el pago y la entrega?";
+}
+function renderCarrito(){
+  const L=lineas();let total=0,cant=0;
+  $("#items").innerHTML=L.length?L.map(({p,q,id})=>{total+=p.precio*q;cant+=q;
+    return `<div class="it"><div class="th" style="--c:${esc(p.color||"#e6d3b3")}">${p.imagen?`<img src="${esc(p.imagen)}" alt="">`:ilustrar(p)}</div>
+    <div class="n">${esc(p.nombre)}<small>${fmt(p.precio)} c/u</small></div>
+    <div class="qty"><button onclick="cambiar('${esc(id)}',-1)" aria-label="Quitar uno">−</button><span>${q}</span><button onclick="cambiar('${esc(id)}',1)" aria-label="Sumar uno">+</button></div></div>`;}).join(""):'<div class="empty">Tu carrito está vacío.</div>';
+  $("#total").textContent=fmt(total);$("#count").textContent=cant;
+}
+const abrir=()=>{$("#cart").classList.add("on");$("#ov").classList.add("on");};
+const cerrar=()=>{$("#cart").classList.remove("on");$("#ov").classList.remove("on");};
+
+/* ---------- Contactar (el sitio no cobra: el pedido sale por chat) ---------- */
+function ir(url){const w=window.open(url,"_blank","noopener");if(!w)location.href=url;}
+function enviar(canal){
+  if(!lineas().length){toast("El carrito está vacío");return;}
+  const msg=mensaje();
+  if(canal==="wa"){ir(`https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(msg)}`);return;}
+  try{navigator.clipboard.writeText(msg).then(()=>toast("Pedido copiado: pegalo en el chat")).catch(()=>{});}catch(e){}
+  ir(`https://ig.me/m/${CONFIG.INSTAGRAM}`);
 }
 
-function setChartFilter(t){chartFilter=t;refresh();}
-function setTableFilter(t){tableFilter=t;refresh();}
-
-function suggestZone(spm){
-  if(!spm) return null;
-  if(spm===17) return {cat:"z1",label:"Zona 1",confidence:"ideal (17 spm)"};
-  if(spm===16) return {cat:"z1",label:"Zona 1",confidence:"16 spm"};
-  if(spm===19) return {cat:"z2",label:"Zona 2",confidence:"ideal (19 spm)"};
-  if(spm===18||spm===20) return {cat:"z2",label:"Zona 2",confidence:spm+" spm"};
-  return null;
-}
-
-function updateZoneHint(){
-  const spm=parseInt(document.getElementById("f-spm").value)||0;
-  const sug=suggestZone(spm);
-  const box=document.getElementById("zone-suggestion");
-  if(sug){
-    box.textContent="Sugerido: "+sug.label+" · "+sug.confidence;
-    box.classList.add("hasSuggestion");
-  }else if(spm){
-    box.textContent=spm+" spm no coincide con Zona 1 (16-17) ni Zona 2 (18-20).";
-    box.classList.remove("hasSuggestion");
-  }else{
-    box.textContent="Sin sugerencia todavía";
-    box.classList.remove("hasSuggestion");
-  }
-}
-
-function applyZoneSuggestion(){
-  const spm=parseInt(document.getElementById("f-spm").value)||0;
-  const sug=suggestZone(spm);
-  if(!sug){
-    showToast("Ingresá un SPM entre 16 y 20 para sugerir zona.");
-    return;
-  }
-  document.getElementById("f-cat").value=sug.cat;
-  showToast("Zona aplicada: "+sug.label);
-}
-
-function copyAiPrompt(){
-  const prompt=`Analizá la foto de la pantalla del monitor Concept2 (PM5) que te voy a mandar y devolveme SOLO un bloque de código JSON (sin texto adicional, sin explicación) con esta estructura exacta:
-
-{
-  "date": "AAAA-MM-DD",
-  "type": "texto corto del entrenamiento, ej: 2000m o 30:00",
-  "meters": numero_de_metros_totales,
-  "split": "M:SS.d /500m, ej: 2:05.3 (o W123 si está en watts)",
-  "totaltime": "tiempo total M:SS o H:MM:SS",
-  "spm": numero_de_paladas_por_minuto_promedio,
-  "cat": "z1 | z2 | intervals | sprint | test | watts",
-  "parciales": [
-    {"time":"tiempo acumulado M:SS.d","meters":metros_del_tramo,"split":"split /500m del tramo","spm":spm_del_tramo}
-  ]
-}
-
-Si la pantalla no muestra parciales, dejá "parciales" como un array vacío []. No inventes datos que no se vean en la foto.`;
-  const btn=document.getElementById("ai-copy-btn");
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(prompt).then(()=>{
-      showToast("Instrucciones copiadas. Pegalas junto con la foto en tu IA.");
-      if(btn){
-        const original=btn.textContent;
-        btn.textContent="Copiado ✓";
-        btn.classList.add("copied");
-        setTimeout(()=>{ btn.textContent=original; btn.classList.remove("copied"); },2000);
-      }
-    }).catch(()=>{
-      showToast("No se pudo copiar automáticamente. Copiá el texto manualmente.");
-    });
-  }else{
-    showToast("Tu navegador no permite copiar automáticamente.");
-  }
-}
-
-function loadFromAiCode(){
-  const raw=document.getElementById("ai-code-input").value.trim();
-  if(!raw){showToast("Pegá primero el código que te dio la IA.");return;}
-
-  let data;
-  try{
-    const cleaned=raw.replace(/```json/gi,"").replace(/```/g,"").trim();
-    data=JSON.parse(cleaned);
-  }catch(err){
-    showToast("Ese texto no es un JSON válido. Revisá que se haya copiado completo.");
-    return;
-  }
-
-  if(data.date) document.getElementById("f-date").value=data.date;
-  if(data.type) document.getElementById("f-type").value=data.type;
-  if(data.meters) document.getElementById("f-meters").value=data.meters;
-  if(data.split) document.getElementById("f-split").value=data.split;
-  if(data.totaltime) document.getElementById("f-totaltime").value=data.totaltime;
-  if(data.spm) document.getElementById("f-spm").value=data.spm;
-  if(data.cat) document.getElementById("f-cat").value=data.cat;
-  updateZoneHint();
-
-  document.getElementById("parciales-container").innerHTML="";
-  parcialCount=0;
-  if(Array.isArray(data.parciales) && data.parciales.length){
-    data.parciales.forEach(p=>addParcialRow(p));
-  }else{
-    addParcialRow();
-  }
-
-  document.getElementById("ai-code-input").value="";
-  showToast("Datos cargados en el formulario. Revisá antes de guardar.");
-}
-
-let parcialCount=0;
-
-function addParcialRow(data={}){
-  parcialCount++;
-  const n=parcialCount;
-  const div=document.createElement('div');
-  div.className='partial';
-  div.id='pr-'+n;
-  div.innerHTML=`
-    <span class="tramoLabel">Tramo ${n}</span>
-    <input type="text" placeholder="4:00.0" value="${data.time||''}" title="Tiempo del tramo (según el método de verificación elegido arriba)">
-    <input type="number" placeholder="851" value="${data.meters||''}" title="Metros">
-    <input type="text" placeholder="2:21.0" value="${data.split||''}" title="Split /500m">
-    <input type="number" placeholder="18" value="${data.spm||''}" title="SPM">
-    <button type="button" class="removeRow" onclick="document.getElementById('pr-${n}').remove(); reindexParcials();">✕</button>`;
-  document.getElementById('parciales-container').appendChild(div);
-}
-
-function reindexParcials(){
-  const rows=document.querySelectorAll('#parciales-container .partial');
-  parcialCount=0;
-  rows.forEach((row)=>{
-    parcialCount++;
-    const span=row.querySelector('.tramoLabel');
-    if(span) span.textContent=`Tramo ${parcialCount}`;
-  });
-}
-
-let editingKey=null; 
-
-function editSession(iso,type,meters,usuario){
-  const entry=DB.find(w=>w.iso===iso&&w.type===type&&w.meters===meters&&(w.usuario||'')===(usuario||''));
-  if(!entry){showToast("No se encontró la sesión.");return;}
-  if(currentUser && currentUser.role!=="profesor" && (entry.usuario||'')!==currentUser.usuario){
-    showToast("Sólo el profesor puede editar trabajos de otros atletas.");
-    return;
-  }
-
-  editingKey={iso,type,meters,usuario:entry.usuario||""};
-
-  document.getElementById("f-date").value=entry.iso;
-  document.getElementById("f-type").value=entry.type;
-  document.getElementById("f-meters").value=entry.meters;
-  document.getElementById("f-split").value=entry.split;
-  document.getElementById("f-totaltime").value=entry.totaltime||"";
-  document.getElementById("f-spm").value=entry.spm||"";
-  document.getElementById("f-cat").value=entry.cat;
-  
-  // Novedad: Llenar y mostrar los campos de agua
-  document.getElementById("f-medium").value=entry.medium || "ergo";
-  toggleWaterOptions();
-  document.getElementById("f-boat").value=entry.boat || "Single";
-  document.getElementById("f-percentage").value=entry.percentage || "";
-
-  updateZoneHint();
-
-  document.getElementById("parciales-container").innerHTML="";
-  parcialCount=0;
-  if(entry.parciales && entry.parciales.length){
-    entry.parciales.forEach(p=>addParcialRow(p));
-  }else{
-    addParcialRow();
-  }
-
-  document.getElementById("edit-banner").style.display="flex";
-  document.getElementById("btn-add-session").textContent="Guardar cambios";
-  document.getElementById("train-title").textContent="Editar sesión";
-
-  changePage("train");
-  showToast("Editando sesión — modificá los campos y guardá.");
-}
-
-function cancelEdit(){
-  editingKey=null;
-  document.getElementById("edit-banner").style.display="none";
-  document.getElementById("btn-add-session").textContent="Guardar Entrenamiento";
-  document.getElementById("train-title").textContent="Nuevo Entrenamiento";
-  document.getElementById("f-type").value="";
-  document.getElementById("f-meters").value="";
-  document.getElementById("f-split").value="";
-  document.getElementById("f-totaltime").value="";
-  document.getElementById("f-spm").value="";
-  
-  document.getElementById("f-medium").value="ergo";
-  toggleWaterOptions();
-  document.getElementById("f-boat").value="Single";
-  document.getElementById("f-percentage").value="";
-
-  document.getElementById("parciales-container").innerHTML="";
-  parcialCount=0;
-  addParcialRow();
-  updateZoneHint();
-}
-
-let isSavingSession=false; 
-
-async function addSession(){
-  if(isSavingSession) return; 
-  const iso = document.getElementById("f-date").value;
-  const type = document.getElementById("f-type").value.trim();
-  const meters = parseInt(document.getElementById("f-meters").value) || 0;
-  const split = document.getElementById("f-split").value.trim();
-  const totaltime = document.getElementById("f-totaltime").value.trim();
-  const spm = parseInt(document.getElementById("f-spm").value) || 0;
-  const cat = document.getElementById("f-cat").value;
-
-  const medium = document.getElementById("f-medium").value;
-  const boat = medium === "agua" ? document.getElementById("f-boat").value : "";
-  const percentage = medium === "agua" ? document.getElementById("f-percentage").value : "";
-
-  if(!iso || !type || !meters || !split){
-    showToast("Completá fecha, tipo, metros y split.");
-    return;
-  }
-  if(!validSplit(split)){
-    showToast("Formato inválido de split.");
-    return;
-  }
-
-  const parciales = [...document.querySelectorAll("#parciales-container .partial")].map(r => {
-    const labelText = r.querySelector('.tramoLabel').textContent;
-    const ins = r.querySelectorAll("input");
-    return {
-      label: labelText,
-      time: ins[0].value.trim(),
-      meters: parseInt(ins[1].value) || 0,
-      split: ins[2].value.trim(),
-      spm: parseInt(ins[3].value) || 0
-    };
-  }).filter(p => p.time || p.meters || p.split);
-
-  const parCheck = validateParciales(meters, totaltime, parciales);
-  if(!parCheck.ok){
-    showToast(parCheck.msg);
-    return;
-  }
-
-  const months = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
-  const [y, m, d] = iso.split("-");
-  const dateStr = `${d} ${months[parseInt(m)-1]} ${y}`;
-
-  const owner = editingKey ? (editingKey.usuario || (currentUser?currentUser.usuario:"")) : (currentUser?currentUser.usuario:"");
-  
-  // Guardamos también medium, boat, percentage
-  const entry = { iso, date: dateStr, type, meters, split, totaltime, spm, cat, medium, boat, percentage, parciales, parcialMode: parCheck.mode||"", usuario: owner };
-
-  isSavingSession = true;
-  const btn = document.getElementById("btn-add-session");
-  btn.disabled = true;
-  btn.textContent = "Guardando...";
-
-  try{
-    document.getElementById("api-status").textContent = "Guardando en Google Sheets...";
-
-    const wasEditing = editingKey;
-
-    if(wasEditing){
-      await postToApi("delete", wasEditing);
-      DB = DB.filter(w=>!(w.iso===wasEditing.iso && normType(w.type)===normType(wasEditing.type) && w.meters===wasEditing.meters && (w.usuario||'')===(wasEditing.usuario||'')));
-      cancelEdit();
-    }
-
-    await postToApi("add", { session: toApiSafeSession(entry) });
-
-    DB.push(entry);
-    refresh();
-    document.getElementById("api-status").textContent = "Guardado en Google Sheets ✓ · " + DB.length + " registros";
-
-    document.getElementById("f-type").value = "";
-    document.getElementById("f-meters").value = "";
-    document.getElementById("f-split").value = "";
-    document.getElementById("f-totaltime").value = "";
-    document.getElementById("f-spm").value = "";
-    document.getElementById("f-medium").value="ergo";
-    toggleWaterOptions();
-    document.getElementById("f-boat").value="Single";
-    document.getElementById("f-percentage").value="";
-
-    document.getElementById("parciales-container").innerHTML = "";
-    parcialCount = 0;
-    addParcialRow();
-
-    showToast("Guardado en Google Sheets ✓");
-
-    loadFromCloud();
-  } finally {
-    setTimeout(()=>{
-      isSavingSession = false;
-      btn.disabled = false;
-      btn.textContent = editingKey ? "Guardar cambios" : "Guardar Entrenamiento";
-    }, 700);
-  }
-}
-
-let pendingDelete=null;
-
-function deleteSession(iso,type,meters,usuario){
-  const entry=DB.find(w=>w.iso===iso&&w.type===type&&w.meters===meters&&(w.usuario||'')===(usuario||''));
-  if(!entry) return;
-  if(currentUser && currentUser.role!=="profesor" && (entry.usuario||'')!==currentUser.usuario){
-    showToast("Sólo el profesor puede eliminar trabajos de otros atletas.");
-    return;
-  }
-  pendingDelete={iso,type,meters,usuario:entry.usuario||""};
-  document.getElementById("delete-session-desc").textContent=
-    `${entry.date} · ${entry.type} · ${entry.meters.toLocaleString()}m`;
-  const input=document.getElementById("delete-confirm-input");
-  input.value="";
-  document.getElementById("delete-confirm-btn").disabled=true;
-  document.getElementById("delete-session-overlay").classList.add("show");
-  setTimeout(()=>input.focus(),50);
-}
-
-function checkDeleteConfirmInput(){
-  const val=document.getElementById("delete-confirm-input").value.trim().toUpperCase();
-  document.getElementById("delete-confirm-btn").disabled = (val!=="ELIMINAR");
-}
-
-function cancelDeleteSession(){
-  pendingDelete=null;
-  document.getElementById("delete-session-overlay").classList.remove("show");
-}
-
-async function confirmDeleteSession(){
-  if(!pendingDelete) return;
-  const { iso, type, meters, usuario } = pendingDelete;
-
-  DB = DB.filter(w=>!(w.iso===iso && normType(w.type)===normType(type) && w.meters===meters && (w.usuario||'')===(usuario||'')));
-  refresh();
-  document.getElementById("delete-session-overlay").classList.remove("show");
-  showToast("Sesión eliminada ✓");
-  pendingDelete = null;
-
-  document.getElementById("api-status").textContent = "Eliminando en Google Sheets...";
-
-  await postToApi("delete", { iso, type, meters, usuario });
-  loadFromCloud();
-}
-
-function exportJSON(){
-  const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);const a=document.createElement("a");
-  a.href=url;a.download="stroke_journal.json";a.click();URL.revokeObjectURL(url);showToast("stroke_journal.json guardado.");
-}
-
-function importJSON(e){
-  const file=e.target.files[0];if(!file) return;
-  const reader=new FileReader();
-  reader.onload=ev=>{try{const data=JSON.parse(ev.target.result);if(!Array.isArray(data))throw new Error();DB=data;saveLS();refresh();showToast(data.length+" sesiones importadas ✓");}catch(err){showToast("Error: archivo JSON inválido.");}};
-  reader.readAsText(file);e.target.value="";
-}
-
-function rcGuessCat(work, zone){
-  const w=(work||"").toString();
-  const z=(zone||"").toString().toUpperCase();
-  const isInterval=/[×x]/i.test(w) && /\d/.test(w);
-  if(isInterval) return "intervals";
-  if(/Z?5|\bAN\b|SPRINT|MAX/.test(z)) return "sprint";
-  if(/Z?4|\bTR\b|THR|\bAT\b/.test(z)) return "intervals";
-  if(/Z?3/.test(z)) return "intervals";
-  return "steady";
-}
-function rcPaceStr(timeSec, meters){
-  if(!meters) return "";
-  return fmtSec(timeSec/meters*500);
-}
-function rcAvgSpm(splits){
-  if(!splits || !splits.length) return 0;
-  let prevT=0, totalT=0, weighted=0;
-  splits.forEach(sp=>{
-    const segT=Math.max((sp.accTimeSeconds||0)-prevT,0);
-    weighted += (sp.rpm||0)*segT;
-    totalT += segT;
-    prevT = sp.accTimeSeconds||prevT;
-  });
-  if(totalT<=0) return Math.round(splits.reduce((a,b)=>a+(b.rpm||0),0)/splits.length);
-  return Math.round(weighted/totalT);
-}
-function rcParciales(splits){
-  if(!splits || splits.length<2) return null;
-  let prevT=0, prevM=0;
-  return splits.map(sp=>{
-    const segT=Math.max((sp.accTimeSeconds||0)-prevT,0);
-    const segM=Math.max((sp.accMeters||0)-prevM,0);
-    prevT=sp.accTimeSeconds||prevT; prevM=sp.accMeters||prevM;
-    return {label:String(sp.number), time:fmtSec(sp.accTimeSeconds||0), meters:segM, split:segM>0?rcPaceStr(segT,segM):"", spm:sp.rpm||0};
-  });
-}
-function convertRowCoachTraining(t){
-  const iso=t.date;
-  const meters=t.totalMeters;
-  const timeSec=t.totalTimeSeconds;
-  const type=t.work;
-  if(!iso || !meters || !timeSec || !type) return null;
-  const row={
-    iso, date:fmtDate(iso), type, meters,
-    split:rcPaceStr(timeSec, meters),
-    spm:rcAvgSpm(t.splits),
-    cat:rcGuessCat(type, t.zone)
-  };
-  row.totaltime=fmtTotal(timeSec);
-  const parciales=rcParciales(t.splits);
-  if(parciales) row.parciales=parciales;
-  return row;
-}
-function importRowCoachJSON(e){
-  const file=e.target.files[0]; if(!file) return;
-  const reader=new FileReader();
-  reader.onload=ev=>{
-    try{
-      const backup=JSON.parse(ev.target.result);
-      const trainings=(backup && backup.data && Array.isArray(backup.data.trainings)) ? backup.data.trainings : null;
-      if(!trainings) throw new Error("Formato no reconocido");
-      let added=0, skipped=0;
-      trainings.forEach(t=>{
-        const row=convertRowCoachTraining(t);
-        if(!row){ skipped++; return; }
-        const dup=DB.some(w=>w.iso===row.iso && w.type===row.type && w.meters===row.meters && w.split===row.split);
-        if(dup){ skipped++; return; }
-        DB.push(row); added++;
-      });
-      saveLS(); refresh();
-      showToast(added+" sesiones importadas desde RowCoach"+(skipped?(" ("+skipped+" omitidas)"):"")+" ✓");
-    }catch(err){
-      showToast("Error: backup de RowCoach inválido.");
-    }
-  };
-  reader.readAsText(file); e.target.value="";
-}
-
-const APODO_MAP_KEY="remo_apodo_map_v1";
-function loadApodoMap(){ try{return JSON.parse(localStorage.getItem(APODO_MAP_KEY))||{};}catch(e){return {};} }
-function saveApodoMap(map){ localStorage.setItem(APODO_MAP_KEY, JSON.stringify(map)); }
-
-function renderApodoList(){
-  const el=document.getElementById("apodo-list");
-  if(!el) return;
-  const map=loadApodoMap();
-  const keys=Object.keys(map);
-  if(!keys.length){
-    el.innerHTML=`<div class="emptyMsg">Todavía no se cargó ningún Excel con apodos nuevos.</div>`;
-    return;
-  }
-  const usuarios=knownAthletes();
-  el.innerHTML=keys.sort().map(k=>{
-    const current=map[k]||"";
-    const opts=[`<option value=""${!current?' selected':''}>Sin asignar (omitir)</option>`]
-      .concat(usuarios.map(u=>`<option value="${u}"${u===current?' selected':''}>${u}</option>`))
-      .join("");
-    const safeK=k.replace(/'/g,"&#39;");
-    return `<div class="apodoRow">
-      <div class="apodoNick" title="${k}">${k}</div>
-      <select onchange="updateApodoMapping('${safeK}',this.value)">${opts}</select>
-      <button class="iconBtn delBtn" onclick="deleteApodoMapping('${safeK}')" title="Eliminar">✕</button>
-    </div>`;
-  }).join("");
-}
-
-function updateApodoMapping(key,usuario){
-  const map=loadApodoMap();
-  map[key]=usuario||null;
-  saveApodoMap(map);
-  showToast("Mapeo actualizado.");
-}
-
-function deleteApodoMapping(key){
-  const map=loadApodoMap();
-  delete map[key];
-  saveApodoMap(map);
-  renderApodoList();
-  showToast("Apodo eliminado del mapeo. La próxima vez que aparezca se va a volver a preguntar.");
-}
-function normHeader(h){
-  return String(h||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
-}
-function normApodo(n){ return normHeader(n).replace(/\s+/g," "); }
-
-function dateFromFilename(filename){
-  const base=filename.replace(/\.[^.]+$/,"");
-  const matches=[...base.matchAll(/(\d{1,2})-(\d{1,2})(?:-(\d{2,4}))?/g)];
-  if(!matches.length) return null;
-  const m=matches[matches.length-1]; 
-  let [,d,mo,y]=m;
-  const today=new Date();
-  if(!y) y=String(today.getFullYear());
-  if(y.length===2) y="20"+y;
-  d=d.padStart(2,"0"); mo=mo.padStart(2,"0");
-  let iso=`${y}-${mo}-${d}`;
-  if(new Date(iso+"T00:00:00") > new Date(today.toDateString())){
-    iso=`${parseInt(y)-1}-${mo}-${d}`;
-  }
-  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : null;
-}
-
-function excelSplitToStr(v){
-  if(v instanceof Date && !isNaN(v)){
-    const mi=v.getMinutes(), se=v.getSeconds(), ms=Math.round(v.getMilliseconds()/100);
-    return `${mi}:${String(se).padStart(2,"0")}.${ms}`;
-  }
-  let s=String(v??"").trim();
-  const m=s.match(/^(\d+)\.(\d{2})\.(\d{1,2})$/);
-  if(m) return `${m[1]}:${m[2]}.${m[3]}`;
-  return s.replace(/^(\d+)\./, "$1:"); 
-}
-
-function findHeaderRowIndex(rows){
-  for(let i=0;i<Math.min(rows.length,15);i++){
-    const norm=(rows[i]||[]).map(normHeader);
-    const hasNombre=norm.some(h=>h==="nombre"||h.includes("nombre"));
-    const hasRankOrProm=norm.some(h=>h.includes("rank")||h.includes("puesto")||h.includes("prom"));
-    if(hasNombre && hasRankOrProm) return i;
-  }
-  return -1;
-}
-
-function findColIndex(headerRow,aliases){
-  const norm=headerRow.map(normHeader);
-  for(const alias of aliases){
-    const idx=norm.findIndex(h=>h===alias || h.includes(alias));
-    if(idx!==-1) return idx;
-  }
-  return -1;
-}
-
-function guessTypeCat(type){
-  return rcGuessCat(type,"");
-}
-
-async function importExcel(e){
-  const file=e.target.files[0]; if(!file) return;
-  const statusEl=document.getElementById("excel-import-status");
-  statusEl.textContent="Leyendo archivo...";
-  try{
-    const buf=await file.arrayBuffer();
-    const wb=XLSX.read(buf,{type:"array",cellDates:true});
-    const sheet=wb.Sheets[wb.SheetNames[0]];
-    const rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,defval:""});
-    if(!rows.length) throw new Error("El archivo está vacío.");
-
-    const headerIdx=findHeaderRowIndex(rows);
-    if(headerIdx===-1) throw new Error("No encontré la fila de encabezados (RANKING / Nombre / Prom / RPM).");
-    const headerRow=rows[headerIdx];
-
-    const colNombre=findColIndex(headerRow,["nombre","atleta"]);
-    const colProm=findColIndex(headerRow,["prom","promedio","split"]);
-    const colRpm=findColIndex(headerRow,["rpm","spm"]);
-    if(colNombre===-1 || colProm===-1) throw new Error("No encontré las columnas de Nombre y Promedio.");
-
-    let mainType="";
-    for(let i=0;i<headerIdx;i++){
-      const texts=(rows[i]||[]).filter(c=>typeof c==="string" && c.trim().length>2);
-      if(texts.length===1){ mainType=texts[0].trim(); }
-    }
-    if(!mainType) mainType=file.name.replace(/\.[^.]+$/,"").replace(/_/g," ").trim();
-
-    const iso=dateFromFilename(file.name);
-    if(!iso) throw new Error("No pude sacar la fecha del nombre del archivo (esperaba algo como '22-07'). Renombralo o cargá esta sesión a mano.");
-    const dateStr=fmtDate(iso);
-
-    const usedCols=new Set([colNombre,colProm,colRpm]);
-
-    const apodoMap=loadApodoMap();
-    const nuevosApodos=[];
-    const filas=[];
-
-    for(let i=headerIdx+1;i<rows.length;i++){
-      const r=rows[i]||[];
-      const nombreRaw=String(r[colNombre]||"").trim();
-      const promRaw=r[colProm];
-      if(!nombreRaw || promRaw===""||promRaw==null) continue; 
-      const split=excelSplitToStr(promRaw);
-      if(!/\d/.test(split)) continue;
-
-      const rpm=colRpm!==-1?(parseInt(r[colRpm])||0):0;
-      let nota="";
-      r.forEach((c,ci)=>{
-        if(usedCols.has(ci)) return;
-        if(typeof c==="string" && c.trim() && !/^\d+$/.test(c.trim())) nota=(nota?nota+" · ":"")+c.trim();
-      });
-
-      let type=mainType;
-      if(nota && /\d+\s*[x×]\s*\d/i.test(nota)){ type=nota; nota=""; }
-
-      const key=normApodo(nombreRaw);
-      if(!(key in apodoMap) && !nuevosApodos.includes(key)) nuevosApodos.push(key);
-
-      filas.push({nombreRaw, key, split, rpm, nota, type});
-    }
-
-    if(!filas.length){ statusEl.textContent="No encontré filas de atletas debajo del encabezado."; e.target.value=""; return; }
-
-    if(nuevosApodos.length){
-      const usuariosConocidos=knownAthletes().join(", ")||"(todavía no hay ninguno registrado)";
-      for(const key of nuevosApodos){
-        const original=filas.find(f=>f.key===key).nombreRaw;
-        const resp=window.prompt(
-          `¿A qué usuario (login) corresponde el apodo "${original}"?\n\nUsuarios existentes: ${usuariosConocidos}\n\nDejá vacío para omitir siempre las filas de "${original}".`,
-          ""
-        );
-        apodoMap[key]=resp?resp.trim():null;
-      }
-      saveApodoMap(apodoMap);
-      renderApodoList();
-    }
-
-    let added=0, skipped=0, omitidos=0;
-    const nuevos=[];
-    for(const f of filas){
-      const usuario=apodoMap[f.key];
-      if(!usuario){ omitidos++; continue; }
-      const dup=DB.some(w=>w.iso===iso && normType(w.type)===normType(f.type) && (w.usuario||"")===usuario);
-      if(dup){ skipped++; continue; }
-      nuevos.push({
-        iso, date:dateStr, type:f.type, meters:0, split:f.split, totaltime:"",
-        spm:f.rpm, cat:guessTypeCat(f.type), parciales:[], usuario,
-        ...(f.nota?{nota:f.nota}:{})
-      });
-    }
-
-    if(!nuevos.length){
-      statusEl.textContent=`Nada nuevo para agregar (${skipped} ya estaban, ${omitidos} apodos sin usuario asignado).`;
-      e.target.value=""; return;
-    }
-
-    statusEl.textContent=`Subiendo ${nuevos.length} sesiones a Google Sheets...`;
-    for(const row of nuevos){
-      await postToApi("add",{session:toApiSafeSession(row)});
-      added++;
-      statusEl.textContent=`Subiendo... ${added}/${nuevos.length}`;
-    }
-
-    await loadFromCloud();
-    statusEl.textContent=`${added} sesiones importadas ✓ (${skipped} ya existían, ${omitidos} apodos sin asignar) — ${mainType}, ${dateStr}.`;
-    showToast(added+" sesiones importadas desde Excel ✓");
-  }catch(err){
-    console.error(err);
-    statusEl.textContent="Error al importar: "+err.message;
-    showToast("Error al leer el Excel: "+err.message);
-  }
-  e.target.value="";
-}
-
-function exportCSV(){
-  const header="Fecha ISO,Fecha,Tipo,Metros,Split /500m,T.Total,SPM,Categoría\n";
-  const rows=DB.map(w=>`${w.iso},"${w.date}","${w.type}",${w.meters},"${w.split}","${w.totaltime||''}",${w.spm},${w.cat}`).join("\n");
-  const blob=new Blob([header+rows],{type:"text/csv;charset=utf-8;"});
-  const url=URL.createObjectURL(blob);const a=document.createElement("a");
-  a.href=url;a.download="stroke_journal.csv";a.click();URL.revokeObjectURL(url);showToast("CSV exportado.");
-}
-
-function showClearConfirm(){document.getElementById("clear-overlay").classList.add("show");}
-function clearDB(){
-  const toDelete=[...DB];
-  DB=[];
-  saveLS();
-  refresh();
-  document.getElementById("clear-overlay").classList.remove("show");
-  showToast("Base de datos reseteada localmente.");
-  toDelete.forEach(w=>postToApi("delete",{iso:w.iso,type:w.type,meters:w.meters,usuario:w.usuario}));
-}
-
-function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}
-
-document.getElementById("f-date").value=new Date().toISOString().slice(0,10);
-init();
+/* ---------- UI ---------- */
+const burger=$("#burger"),menu=$("#menu");
+function toggleMenu(f){const on=f??!menu.classList.contains("on");menu.classList.toggle("on",on);burger.classList.toggle("x",on);burger.setAttribute("aria-label",on?"Cerrar menú":"Abrir menú");document.body.style.overflow=on?"hidden":"";}
+burger.onclick=()=>toggleMenu();
+menu.querySelectorAll("a").forEach(a=>a.onclick=()=>toggleMenu(false));
+$("#openCart").onclick=abrir;$("#closeCart").onclick=cerrar;$("#ov").onclick=cerrar;
+$("#send").onclick=()=>enviar("wa");$("#sendIg").onclick=()=>enviar("ig");
+$("#year").textContent=new Date().getFullYear();
+const mq=["Mates","✦","Bombillas","✦","Yerberas","✦","Sets","✦","Accesorios","✦"].map(t=>`<span>${t}</span>`).join("");
+$("#marq").innerHTML=mq.repeat(4);
+const top_=$("#top"),fl=$("#floaty");
+addEventListener("scroll",()=>{const y=scrollY;top_.classList.toggle("solid",y>60);fl.style.transform=`translateY(calc(-50% + ${Math.min(y,700)*.16}px))`;},{passive:true});
+aplicarMarca();
+(async()=>{await cargar();renderCats();renderCarrito();})();
 </script>
-
 </body>
 </html>
