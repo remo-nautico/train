@@ -5,34 +5,31 @@ import { readFile } from "node:fs/promises";
 import { timingSafeEqual, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
-import { SYSTEM, TOOLS } from "./prompt.js";
+import { SYSTEM, TOOLS, DESKTOP_SYSTEM, DESKTOP_TOOLS } from "./prompt.js";
 
-const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || "127.0.0.1";
-const TOKEN = process.env.JARVIS_TOKEN || "";
+let TOKEN = "";
+let LOCAL = true;
+let desktop = false; // añade las acciones que solo existen en la app de escritorio
 const MODEL = process.env.JARVIS_MODEL || "claude-opus-5-6";
 const EFFORT = process.env.JARVIS_EFFORT || "low";
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const MAX_BODY = 8 * 1024 * 1024;
-const LOCAL = ["127.0.0.1", "localhost", "::1"].includes(HOST);
-
-// Sin esto, cualquiera que alcance el puerto gastaría tu saldo de la API.
-if (!LOCAL && !TOKEN) {
-  console.error("HOST no es local: define JARVIS_TOKEN en .env para proteger el acceso.");
-  process.exit(1);
-}
 
 let client = null;
-try {
-  client = new Anthropic();
-} catch {
-  /* sin credenciales: la interfaz funciona en modo local */
+const brain = { ok: false, reason: "sin comprobar", checkedAt: 0 };
+
+export function setApiKey(apiKey) {
+  try {
+    client = apiKey === undefined ? new Anthropic() : apiKey ? new Anthropic({ apiKey }) : null;
+  } catch {
+    client = null; // sin credenciales: la interfaz funciona en modo local
+  }
+  Object.assign(brain, { ok: false, reason: "sin comprobar", checkedAt: 0 });
 }
 
 /* ---------- Estado ---------- */
 
 // Consulta gratuita que confirma que la clave funciona y el modelo existe.
-const brain = { ok: false, reason: "sin comprobar", checkedAt: 0 };
 async function checkBrain() {
   if (brain.ok || Date.now() - brain.checkedAt < 30_000) return;
   brain.checkedAt = Date.now();
@@ -134,8 +131,8 @@ async function chat(req, res) {
     const stream = client.beta.messages.stream({
       model: MODEL,
       max_tokens: 16000,
-      system: SYSTEM,
-      tools: TOOLS,
+      system: desktop ? SYSTEM + DESKTOP_SYSTEM : SYSTEM,
+      tools: desktop ? [...DESKTOP_TOOLS, ...TOOLS] : TOOLS,
       messages: body.messages,
       output_config: { effort: EFFORT },
       cache_control: { type: "ephemeral" },
@@ -190,7 +187,7 @@ async function file(res, pathname) {
   }
 }
 
-export const server = http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   try {
     // Evita que una web externa apunte su dominio a tu máquina (DNS rebinding).
     const host = String(req.headers.host || "").replace(/:\d+$/, "");
@@ -212,8 +209,29 @@ export const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, async () => {
-  console.log(`Jarvis en http://${LOCAL ? "localhost" : HOST}:${PORT}`);
-  await checkBrain();
-  console.log(brain.ok ? `IA conectada: ${MODEL}` : `Modo local (${brain.reason}).`);
-});
+export function start({ port = 3000, host = "127.0.0.1", token = "", isDesktop = false } = {}) {
+  LOCAL = ["127.0.0.1", "localhost", "::1"].includes(host);
+  // Sin esto, cualquiera que alcance el puerto gastaría tu saldo de la API.
+  if (!LOCAL && !token) throw new Error("HOST no es local: define JARVIS_TOKEN en .env para proteger el acceso.");
+  TOKEN = token;
+  desktop = isDesktop;
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, () => resolve(server.address().port));
+  });
+}
+
+// Ejecutado directamente con `npm start`: versión web.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const host = process.env.HOST || "127.0.0.1";
+  setApiKey();
+  try {
+    const port = await start({ port: Number(process.env.PORT || 3000), host, token: process.env.JARVIS_TOKEN });
+    console.log(`Jarvis en http://${LOCAL ? "localhost" : host}:${port}`);
+    await checkBrain();
+    console.log(brain.ok ? `IA conectada: ${MODEL}` : `Modo local (${brain.reason}).`);
+  } catch (err) {
+    console.error(err.code === "EADDRINUSE" ? "El puerto ya está en uso. Cambia PORT en .env." : err.message);
+    process.exit(1);
+  }
+}

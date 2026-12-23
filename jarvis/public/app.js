@@ -17,7 +17,10 @@ const ACTIONS = {
   set_timer: "Preparando temporizador", cancel_timer: "Cancelando temporizador", add_task: "Apuntando tarea",
   complete_task: "Completando tarea", remember: "Guardando en memoria", forget: "Borrando de memoria",
   get_weather: "Consultando el clima", open_website: "Abriendo página", set_accent: "Cambiando color",
-  web_search: "Buscando en la web",
+  web_search: "Buscando en la web", open_app: "Abriendo programa", find_files: "Buscando archivos",
+  open_file: "Abriendo archivo", set_volume: "Ajustando volumen", control_media: "Controlando la música",
+  control_power: "Controlando el equipo", look_at_screen: "Mirando la pantalla",
+  read_clipboard: "Leyendo el portapapeles", write_clipboard: "Copiando",
 };
 const STATES = { idle: "En espera", listening: "Te escucho", thinking: "Pensando", speaking: "Respondiendo" };
 
@@ -269,6 +272,7 @@ function tick() {
     for (const t of due) {
       const text = `Tiempo cumplido: ${t.label}.`;
       addMessage("jarvis", text);
+      if (window.desktop && !document.hasFocus()) new Notification(store.name, { body: text });
       if (!busy && !voice.speaking && !voice.listening) {
         voice.pause();
         answering = true;
@@ -285,7 +289,7 @@ function tick() {
 
 const dialog = $("settings");
 const form = dialog.querySelector("form");
-$("settings-btn").onclick = () => {
+$("settings-btn").onclick = async () => {
   const list = voices();
   form.voice.replaceChildren(el("option", { value: "", textContent: "Automática" }),
     ...list.map((v) => el("option", { value: v.voiceURI, textContent: `${v.name} (${v.lang})` })));
@@ -295,10 +299,20 @@ $("settings-btn").onclick = () => {
   $("voice-note").textContent = canListen
     ? "El navegador puede enviar el audio del micrófono a su propio servicio para convertirlo en texto."
     : "Este navegador no reconoce la voz. Usa Chrome, Edge o Safari para hablarle.";
+  if (window.desktop) {
+    const s = await window.desktop.getSettings();
+    $("desktop-rows").hidden = false;
+    form.elements.key.value = "";
+    form.elements.key.placeholder = s.hasKey ? "Guardada. Escribe otra para cambiarla" : "sk-ant-…";
+    form.elements.login.checked = s.login;
+    form.elements.background.checked = s.background;
+    $("hotkey-note").textContent = s.hotkey ? `Atajo para hablarle desde cualquier programa: ${s.hotkey}` : "";
+    $("voice-note").textContent = "Tu voz se transcribe en este ordenador, sin enviarla a internet.";
+  }
   dialog.returnValue = "";
   dialog.showModal();
 };
-dialog.onclose = () => {
+dialog.onclose = async () => {
   if (dialog.returnValue !== "save") return;
   const f = form.elements;
   save({
@@ -308,6 +322,11 @@ dialog.onclose = () => {
   if (!store.speak) voice.stopSpeaking();
   if (!busy) voice.sync();
   refresh();
+  if (window.desktop) {
+    const { error } = await window.desktop.saveSettings({ key: f.key.value.trim(), login: f.login.checked, background: f.background.checked });
+    f.key.value = "";
+    if (error) addMessage("error", error);
+  }
   pollStatus();
 };
 
@@ -328,6 +347,7 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("jarvis:link", (e) => addLinks([[e.detail, `Abrir ${new URL(e.detail).hostname}`]]));
 events.addEventListener("change", render);
+window.desktop?.onHotkey(() => { if (!voice.listening) $("mic").click(); });
 
 function greet() {
   const h = new Date().getHours();

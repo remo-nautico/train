@@ -102,6 +102,12 @@ export const tools = {
 };
 
 export async function runTool(name, input) {
+  // En la app de escritorio, estas acciones las ejecuta el proceso principal.
+  if (globalThis.desktop?.actions.includes(name)) {
+    const res = await globalThis.desktop.run(name, input ?? {});
+    if (res.error) throw new Error(res.error);
+    return res.value;
+  }
   if (!Object.hasOwn(tools, name)) throw new Error(`No existe la herramienta ${name}.`);
   return tools[name](input ?? {});
 }

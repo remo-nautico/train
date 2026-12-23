@@ -70,7 +70,7 @@ export async function ask(text, on, signal) {
       const results = await Promise.all(calls.map(async (b) => {
         on.tool(b.name);
         try {
-          return { type: "tool_result", tool_use_id: b.id, content: String(await runTool(b.name, b.input)) };
+          return { type: "tool_result", tool_use_id: b.id, content: await runTool(b.name, b.input) };
         } catch (err) {
           return { type: "tool_result", tool_use_id: b.id, content: err.message, is_error: true };
         }

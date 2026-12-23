@@ -4,7 +4,7 @@ import { store } from "./store.js";
 
 export const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-const HELP = "En modo local puedo darte la hora, consultar el clima, poner temporizadores, apuntar tareas, recordar datos, hacer cálculos, abrir páginas y cambiar de color. Para conversar de verdad, conecta la IA con tu clave de API.";
+const HELP = (globalThis.desktop ? "Puedo abrir programas, buscar archivos y controlar el volumen, la música y el equipo. " : "") + "En modo local puedo darte la hora, consultar el clima, poner temporizadores, apuntar tareas, recordar datos, hacer cálculos, abrir páginas y cambiar de color. Para conversar de verdad, conecta la IA con tu clave de API.";
 
 export function parseDuration(s) {
   const t = plain(s).replace(/media hora/g, "30 minutos").replace(/\b(un|una)\b/g, "1");
@@ -40,6 +40,28 @@ export function calc(src) {
 
 const find = (list, q) => store[list].find((x) => plain(x.text ?? x.label).includes(plain(q.trim())));
 
+const act = (tool, input, reply) => async () => { await runTool(tool, input); return reply; };
+const DESKTOP_RULES = [
+  [/\bvolumen\b.*?\b(\d{1,3})\b/, async (m) => { await runTool("set_volume", { action: "set", level: Number(m[1]) }); return `Volumen al ${m[1]}.`; }],
+  [/^(?:sube|aumenta)\b.*\bvolumen\b/, act("set_volume", { action: "up" }, "Subiendo el volumen.")],
+  [/^baja\b.*\bvolumen\b/, act("set_volume", { action: "down" }, "Bajando el volumen.")],
+  [/^silencia\b/, act("set_volume", { action: "mute" }, "Hecho.")],
+  [/^(?:siguiente|pasa)\b.*(?:cancion|pista|tema)?/, act("control_media", { action: "next" }, "Siguiente.")],
+  [/^(?:cancion|pista|tema) anterior/, act("control_media", { action: "previous" }, "Anterior.")],
+  [/^(?:pausa|reanuda|reproduce|play)\b/, act("control_media", { action: "playpause" }, "Hecho.")],
+  [/^bloquea\b/, act("control_power", { action: "lock" }, "Bloqueado.")],
+  [/^(?:suspende|reinicia|apaga)\b.*\b(?:ordenador|equipo|computadora|pc|portatil|mac)\b/, async (_m, raw) => {
+    const action = { s: "sleep", r: "restart", a: "shutdown" }[plain(raw)[0]];
+    return runTool("control_power", { action });
+  }],
+  [/^(?:busca|encuentra)(?: (?:el|la|un|una|mi))?(?: (?:archivo|documento|carpeta|foto|fichero))?(?: (?:de|del|llamado|llamada))? (.+)/, async (m) => {
+    const found = JSON.parse(await runTool("find_files", { query: m[1] }));
+    if (!found.length) return "No encuentro ningún archivo con ese nombre.";
+    await runTool("open_file", { path: found[0].path });
+    return `Abro ${found[0].name}.`;
+  }],
+];
+
 const RULES = [
   [/^(?:que hora es|(?:dime |dame )?la hora)/, () => `Son las ${new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}.`],
   [/^(?:que (?:dia|fecha)|a que (?:dia|fecha))/, () => `Hoy es ${new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`],
@@ -68,6 +90,7 @@ const RULES = [
   }],
   [/^(?:recuerda|acuerdate de)(?: que)? (.+)/, async (m) => { await runTool("remember", { fact: m[1] }); return "Lo recordaré."; }],
   [/^(?:abre|abrir|ve a) (.+)/, async (m) => {
+    if (globalThis.desktop && !/[./]/.test(m[1])) return runTool("open_app", { name: m[1] });
     const q = m[1].replace(/\s+/g, "").toLowerCase();
     return runTool("open_website", { url: /^https?:/.test(q) ? q : `https://${q.includes(".") ? q : `${plain(q)}.com`}` });
   }],
@@ -84,7 +107,7 @@ export async function localReply(input) {
     const v = calc(math);
     return Number.isFinite(v) ? `El resultado es ${v.toLocaleString("es", { maximumFractionDigits: 6 })}.` : "Eso no tiene un resultado finito.";
   }
-  for (const [re, fn] of RULES) {
+  for (const [re, fn] of globalThis.desktop ? [...DESKTOP_RULES, ...RULES] : RULES) {
     const m = flat.match(re);
     if (!m) continue;
     // plain() conserva la longitud en texto NFC: se recupera el original con acentos.

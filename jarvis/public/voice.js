@@ -1,7 +1,9 @@
 import { store } from "./store.js";
 import { plain } from "./local.js";
+import { DesktopRecognition } from "./desktop-recognition.js";
 
-const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Electron trae la API de Chrome pero no el servicio de Google que hay detrás.
+const Recognition = window.desktop ? DesktopRecognition : window.SpeechRecognition || window.webkitSpeechRecognition;
 const LANG = navigator.language?.startsWith("es") ? navigator.language : "es-ES";
 const MOBILE = /Android|iPhone|iPad/i.test(navigator.userAgent);
 const synth = window.speechSynthesis;
@@ -12,7 +14,7 @@ export const voices = () => synth?.getVoices().filter((v) => v.lang.startsWith("
 // El reconocedor en español transcribe "Jarvis" de muchas maneras.
 export function afterWakeWord(text, name) {
   const flat = plain(text);
-  const pattern = plain(name) === "jarvis" ? "(?:jar|yar|har|char|gar|llar)[vb]i[sz]?" : plain(name).replace(/[^a-z0-9 ]/g, "");
+  const pattern = plain(name) === "jarvis" ? "(?:(?:jar|yar|har|char|gar|llar)[vb][iy][sz]?|[jh]arris)" : plain(name).replace(/[^a-z0-9 ]/g, "");
   const m = pattern && flat.match(new RegExp(`(?:^|\\s)${pattern}(?=$|[\\s,.!?])`));
   return m ? text.normalize("NFC").slice(m.index + m[0].length).replace(/^[\s,.!?]+/, "") : null;
 }
@@ -89,12 +91,15 @@ export class Voice {
     rec.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         fatal = true;
-        this.onError("No tengo permiso para usar el micrófono. Actívalo en el candado de la barra de direcciones.");
+        this.onError(window.desktop
+          ? "No tengo permiso para usar el micrófono. Actívalo en los ajustes de privacidad de tu sistema."
+          : "No tengo permiso para usar el micrófono. Actívalo en el candado de la barra de direcciones.");
       } else if (e.error === "network" || e.error === "audio-capture") {
         fatal = true;
-        this.onError(e.error === "network" ? "El reconocimiento de voz de este navegador no está disponible ahora." : "No encuentro ningún micrófono.");
+        this.onError(e.error === "network" ? "Este navegador no llega a su servicio de voz. Prueba con Chrome o Safari, o usa la app de escritorio." : "No encuentro ningún micrófono.");
       }
     };
+    rec.onnotice = (e) => this.onError(e.message);
     rec.onend = () => {
       if (this.#rec !== rec) return;
       this.#rec = null;

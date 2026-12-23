@@ -65,6 +65,12 @@
     <label class="check"><input name="speak" type="checkbox"> Responder en voz alta</label>
     <label class="check"><input name="wake" type="checkbox"> <span>Escuchar siempre y activarse al oír su nombre</span></label>
     <p id="voice-note" class="note"></p>
+    <div id="desktop-rows" class="rows" hidden>
+      <label>Clave de API de Claude <input name="key" type="password" autocomplete="off"></label>
+      <label class="check"><input name="background" type="checkbox"> <span>Seguir en segundo plano al cerrar la ventana</span></label>
+      <label class="check"><input name="login" type="checkbox"> <span>Abrir al iniciar sesión</span></label>
+      <p id="hotkey-note" class="note"></p>
+    </div>
     <label id="token-row" hidden>Código de acceso <input name="token" type="password"></label>
     <div class="row"><button value="cancel" formnovalidate class="ghost">Cancelar</button><button value="save" class="solid">Guardar</button></div>
   </form>

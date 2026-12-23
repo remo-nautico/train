@@ -101,7 +101,7 @@ main{grid-area:main;display:grid;grid-template-rows:minmax(0,58fr) minmax(0,42fr
 
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--accent);width:min(440px,calc(100vw - 32px));padding:24px}
 dialog::backdrop{background:#000a}
-dialog form{display:grid;gap:16px}
+dialog form,.rows{display:grid;gap:16px}
 dialog h2{margin:0;font-size:21px}
 dialog label{display:grid;gap:5px;font-size:15px;color:var(--mut)}
 dialog input:not([type=checkbox],[type=range]),dialog select{background:var(--deep);color:var(--ink);border:1px solid var(--line);padding:9px 10px;width:100%;font-size:16px}

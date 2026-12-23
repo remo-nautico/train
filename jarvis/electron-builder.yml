@@ -1,0 +1,20 @@
+appId: com.remonautico.jarvis
+productName: Jarvis
+artifactName: Jarvis-${os}-${arch}.${ext}
+publish: null
+directories: { output: dist }
+files: [server.js, prompt.js, "public/**", "desktop/*.{js,cjs}", "!desktop/get-models.js"]
+asarUnpack: ["node_modules/sherpa-onnx-*/**", "public/tray.png"]
+extraResources: [{ from: models, to: models }]
+electronLanguages: [es, en, en-US]
+win: { target: nsis }
+nsis: { oneClick: true, perMachine: false }
+mac:
+  target: dmg
+  category: public.app-category.productivity
+  identity: "-" # firma local, sin cuenta de desarrollador de Apple
+  hardenedRuntime: false
+  extendInfo:
+    NSMicrophoneUsageDescription: Jarvis usa el micrófono para escucharte. El audio no sale de tu ordenador.
+    NSAppleEventsUsageDescription: Jarvis controla la música y el apagado cuando se lo pides.
+linux: { target: AppImage, category: Utility }

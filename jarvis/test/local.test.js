@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 globalThis.localStorage = { getItem: () => null, setItem() {} };
-const { calc, parseDuration, localReply } = await import("./public/local.js");
-const { store } = await import("./public/store.js");
+const { calc, parseDuration, localReply } = await import("../public/local.js");
+const { store } = await import("../public/store.js");
 
 test("calculadora", () => {
   assert.equal(calc("2+3*4"), 14);
