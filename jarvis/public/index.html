@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" data-accent="cian">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030a10">
+<title>Jarvis</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/chakra-petch-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="idle">
+<canvas id="core" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="ident">
+    <h1 id="name">Jarvis</h1>
+    <p id="link">Conectando…</p>
+  </div>
+  <time id="clock"><span id="time">00:00</span><span id="date"></span></time>
+  <nav>
+    <button id="panels-btn" class="ghost" aria-expanded="false" aria-controls="left right">Paneles</button>
+    <button id="reset" class="ghost">Nueva charla</button>
+    <button id="settings-btn" class="ghost">Ajustes</button>
+  </nav>
+</header>
+
+<aside id="left" class="side left" aria-label="Estado">
+  <section class="panel">
+    <h2>Sistema</h2>
+    <dl id="system"></dl>
+  </section>
+  <section class="panel">
+    <h2>Clima</h2>
+    <div id="weather"></div>
+  </section>
+</aside>
+
+<main>
+  <div class="stage"><p id="state" role="status">En espera</p></div>
+  <div id="log" class="log" role="log" aria-live="polite" tabindex="0" aria-label="Conversación"></div>
+</main>
+
+<aside id="right" class="side right" aria-label="Agenda">
+  <section class="panel"><h2>Temporizadores</h2><ul id="timers"></ul></section>
+  <section class="panel"><h2>Tareas</h2><ul id="tasks"></ul></section>
+  <section class="panel"><h2>Memoria</h2><ul id="memory"></ul></section>
+</aside>
+
+<form id="command" class="command" autocomplete="off">
+  <button type="button" id="mic" aria-label="Hablar" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+  </button>
+  <input id="input" aria-label="Orden" placeholder="Escribe o habla" enterkeyhint="send">
+  <button type="submit" id="send">Enviar</button>
+</form>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <h2 id="settings-title">Ajustes</h2>
+    <label>Nombre del asistente <input name="name" maxlength="20" required></label>
+    <label>Cómo quieres que te llame <input name="address" maxlength="30" placeholder="Señor, jefa, tu nombre…"></label>
+    <label>Voz <select name="voice"></select></label>
+    <label>Velocidad de la voz <input name="rate" type="range" min="0.7" max="1.5" step="0.05"></label>
+    <label class="check"><input name="speak" type="checkbox"> Responder en voz alta</label>
+    <label class="check"><input name="wake" type="checkbox"> <span>Escuchar siempre y activarse al oír su nombre</span></label>
+    <p id="voice-note" class="note"></p>
+    <label id="token-row" hidden>Código de acceso <input name="token" type="password"></label>
+    <div class="row"><button value="cancel" formnovalidate class="ghost">Cancelar</button><button value="save" class="solid">Guardar</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
