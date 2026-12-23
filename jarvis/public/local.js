@@ -4,7 +4,7 @@ import { store } from "./store.js";
 
 export const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-const HELP = (globalThis.desktop ? "Puedo abrir programas, buscar archivos y controlar el volumen, la música y el equipo. " : "") + "En modo local puedo darte la hora, consultar el clima, poner temporizadores, apuntar tareas, recordar datos, hacer cálculos, abrir páginas y cambiar de color. Para conversar de verdad, conecta la IA con tu clave de API.";
+const HELP = (globalThis.desktop ? "Puedo abrir programas, buscar archivos y controlar el volumen, la música y el equipo. " : "") + "En modo local puedo darte la hora, consultar el clima, poner temporizadores, apuntar tareas, recordar datos, hacer cálculos, abrir páginas y cambiar de color. Para conversar de verdad, añade una clave de IA; la de Gemini es gratuita.";
 
 export function parseDuration(s) {
   const t = plain(s).replace(/media hora/g, "30 minutos").replace(/\b(un|una)\b/g, "1");

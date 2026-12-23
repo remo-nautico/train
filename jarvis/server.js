@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { timingSafeEqual, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
+import { checkGemini, geminiTurn, GeminiError } from "./gemini.js";
 import { SYSTEM, TOOLS, DESKTOP_SYSTEM, DESKTOP_TOOLS } from "./prompt.js";
 
 let TOKEN = "";
@@ -15,12 +16,19 @@ const EFFORT = process.env.JARVIS_EFFORT || "low";
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const MAX_BODY = 8 * 1024 * 1024;
 
-let client = null;
+let client = null; // Claude
+let geminiKey = "";
 const brain = { ok: false, reason: "sin comprobar", checkedAt: 0 };
 
 export function setApiKey(apiKey) {
+  client = null;
+  geminiKey = "";
   try {
-    client = apiKey === undefined ? new Anthropic() : apiKey ? new Anthropic({ apiKey }) : null;
+    // Sin argumento se leen las variables de entorno. Las claves de Claude empiezan por sk-ant-.
+    if (apiKey === undefined && process.env.GEMINI_API_KEY) geminiKey = process.env.GEMINI_API_KEY;
+    else if (apiKey === undefined) client = new Anthropic();
+    else if (apiKey.startsWith("sk-ant-")) client = new Anthropic({ apiKey });
+    else geminiKey = apiKey;
   } catch {
     client = null; // sin credenciales: la interfaz funciona en modo local
   }
@@ -33,9 +41,10 @@ export function setApiKey(apiKey) {
 async function checkBrain() {
   if (brain.ok || Date.now() - brain.checkedAt < 30_000) return;
   brain.checkedAt = Date.now();
-  if (!client) return void (brain.reason = "falta la clave de API");
+  if (!client && !geminiKey) return void (brain.reason = "falta la clave de IA");
   try {
-    await client.models.retrieve(MODEL, {}, { timeout: 8000, maxRetries: 0 });
+    if (geminiKey) await checkGemini(geminiKey);
+    else await client.models.retrieve(MODEL, {}, { timeout: 8000, maxRetries: 0 });
     brain.ok = true;
     brain.reason = "";
   } catch (err) {
@@ -44,6 +53,8 @@ async function checkBrain() {
 }
 
 function explain(err) {
+  if (err instanceof GeminiError) return err.message;
+  if (geminiKey) return err instanceof TypeError || err.name === "TimeoutError" ? "no hay conexión con Gemini" : "Gemini no completó la respuesta; prueba de nuevo";
   if (err instanceof Anthropic.AuthenticationError) return "la clave de API no es válida";
   if (err instanceof Anthropic.PermissionDeniedError) return "la clave no tiene permiso para este modelo";
   if (err instanceof Anthropic.NotFoundError) return `el modelo ${MODEL} no está disponible`;
@@ -98,7 +109,7 @@ async function status(res) {
   json(res, 200, {
     brain: brain.ok,
     reason: brain.reason,
-    model: MODEL,
+    provider: geminiKey ? "Gemini" : "Claude",
     cpu: cpuLoad,
     ram: 1 - os.freemem() / os.totalmem(),
     uptime: os.uptime(),
@@ -122,17 +133,31 @@ async function chat(req, res) {
   }
   if (!Array.isArray(body?.messages) || !body.messages.length)
     return json(res, 400, { error: "Faltan los mensajes." });
-  if (!client) return json(res, 503, { error: "Falta la clave de API." });
+  if (!client && !geminiKey) return json(res, 503, { error: "Falta la clave de IA." });
 
   res.writeHead(200, { "content-type": "application/x-ndjson", "cache-control": "no-store" });
   const send = (o) => res.write(JSON.stringify(o) + "\n");
 
+  const system = desktop ? SYSTEM + DESKTOP_SYSTEM : SYSTEM;
+  const tools = desktop ? [...DESKTOP_TOOLS, ...TOOLS] : TOOLS;
+  const abort = new AbortController();
+  res.on("close", () => abort.abort());
+
   try {
+    if (geminiKey) {
+      const msg = await geminiTurn({
+        key: geminiKey, system, tools, messages: body.messages, effort: EFFORT, signal: abort.signal,
+        onText: (text) => send({ type: "text", text }),
+        onTool: (name) => send({ type: "tool", name }),
+      });
+      send({ type: "final", ...msg, container: null });
+      return res.end();
+    }
     const stream = client.beta.messages.stream({
       model: MODEL,
       max_tokens: 16000,
-      system: desktop ? SYSTEM + DESKTOP_SYSTEM : SYSTEM,
-      tools: desktop ? [...DESKTOP_TOOLS, ...TOOLS] : TOOLS,
+      system,
+      tools,
       messages: body.messages,
       output_config: { effort: EFFORT },
       cache_control: { type: "ephemeral" },
@@ -141,7 +166,7 @@ async function chat(req, res) {
       fallbacks: "default",
       ...(typeof body.container === "string" && { container: body.container }),
     });
-    res.on("close", () => stream.abort());
+    abort.signal.addEventListener("abort", () => stream.abort());
     stream.on("text", (t) => send({ type: "text", text: t }));
     stream.on("streamEvent", (e) => {
       if (e.type === "content_block_start" && e.content_block.type === "server_tool_use")
@@ -155,9 +180,9 @@ async function chat(req, res) {
       container: msg.container?.id ?? null,
     });
   } catch (err) {
-    if (!(err instanceof Anthropic.APIUserAbortError)) {
+    if (!abort.signal.aborted) {
       console.error(err);
-      if (err instanceof Anthropic.AuthenticationError) brain.ok = false;
+      if (err instanceof Anthropic.AuthenticationError || err.badKey) brain.ok = false;
       send({ type: "error", error: explain(err) });
     }
   }
@@ -229,7 +254,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const port = await start({ port: Number(process.env.PORT || 3000), host, token: process.env.JARVIS_TOKEN });
     console.log(`Jarvis en http://${LOCAL ? "localhost" : host}:${port}`);
     await checkBrain();
-    console.log(brain.ok ? `IA conectada: ${MODEL}` : `Modo local (${brain.reason}).`);
+    console.log(brain.ok ? `IA conectada: ${geminiKey ? "Gemini" : MODEL}` : `Modo local (${brain.reason}).`);
   } catch (err) {
     console.error(err.code === "EADDRINUSE" ? "El puerto ya está en uso. Cambia PORT en .env." : err.message);
     process.exit(1);

@@ -169,7 +169,7 @@ export const actions = {
   },
 
   async look_at_screen(_input, win) {
-    await permission(win, "screen", "¿Dejar que Jarvis vea tu pantalla?", "La captura se envía a la API de Claude. El permiso dura hasta que cierres la app.");
+    await permission(win, "screen", "¿Dejar que Jarvis vea tu pantalla?", "La captura se envía a la IA que uses (Gemini o Claude). El permiso dura hasta que cierres la app.");
     if (MAC && systemPreferences.getMediaAccessStatus("screen") === "denied")
       throw new Error("macOS lo impide. El usuario debe activar Jarvis en Ajustes del Sistema, Privacidad, Grabación de pantalla.");
     const display = screen.getPrimaryDisplay();
@@ -184,7 +184,7 @@ export const actions = {
   },
 
   async read_clipboard(_input, win) {
-    await permission(win, "clipboard", "¿Dejar que Jarvis lea lo que copias?", "El texto se envía a la API de Claude. El permiso dura hasta que cierres la app.");
+    await permission(win, "clipboard", "¿Dejar que Jarvis lea lo que copias?", "El texto se envía a la IA que uses (Gemini o Claude). El permiso dura hasta que cierres la app.");
     return (await clipboard.readText()).slice(0, 50_000) || "El portapapeles no tiene texto.";
   },
   async write_clipboard({ text: t }) {

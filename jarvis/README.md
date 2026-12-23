@@ -1,6 +1,6 @@
 # Jarvis
 
-Asistente personal con interfaz futurista: habla, escucha y actúa. Entiende el lenguaje natural con Claude y tiene un modo local con órdenes básicas para cuando no hay clave.
+Asistente personal con interfaz futurista: habla, escucha y actúa. Entiende el lenguaje natural con Gemini (tiene plan gratuito) o Claude, y tiene un modo local con órdenes básicas para cuando no hay clave.
 
 Hay dos versiones con la misma interfaz:
 
@@ -36,13 +36,13 @@ Necesitas Node 22.9 o posterior.
 ```bash
 cd jarvis
 npm install --omit=dev
-cp .env.example .env   # y pon tu clave en ANTHROPIC_API_KEY
+cp .env.example .env   # y pon tu clave en GEMINI_API_KEY o ANTHROPIC_API_KEY
 npm start
 ```
 
-Credenciales: `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`
+Credenciales de Claude: `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`
 
-Abre http://localhost:3000. Para hablarle usa Chrome, Edge o Safari. El uso de la API se factura en tu cuenta de Claude Platform.
+Abre http://localhost:3000. Para hablarle usa Chrome, Edge o Safari. Con Claude, el uso se factura en tu cuenta de Claude Platform.
 
 ## Qué hace
 
@@ -56,7 +56,8 @@ Abre http://localhost:3000. Para hablarle usa Chrome, Edge o Safari. El uso de l
 - En la web, la clave se queda en el servidor; nunca llega al navegador.
 - Tareas, memoria y ajustes se guardan en el navegador (`localStorage`). Con la IA activa, viajan a la API con cada mensaje.
 - En la app, la voz se transcribe en tu ordenador. En la web, el navegador puede enviar el audio del micrófono a su propio servicio para transcribirlo.
-- El modelo por defecto exige retención de datos de 30 días en la API.
+- En el plan gratuito de Gemini, Google puede usar lo que envías para mejorar sus productos, y personas pueden revisarlo. No compartas datos delicados.
+- El modelo de Claude por defecto exige retención de datos de 30 días en la API.
 - La conversación se pierde al recargar; la memoria no.
 
 ## Abrirlo desde otros dispositivos

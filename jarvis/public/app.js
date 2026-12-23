@@ -181,7 +181,7 @@ async function pollStatus() {
       metric("Latencia", `${Math.round(performance.now() - t0)} ms`);
       online = s.brain;
       bad = !s.brain;
-      label = s.brain ? "IA en línea" : `Modo local: ${s.reason}`;
+      label = s.brain ? `IA en línea: ${s.provider}` : `Modo local: ${s.reason}`;
     }
   } catch {
     online = false;
@@ -303,7 +303,7 @@ $("settings-btn").onclick = async () => {
     const s = await window.desktop.getSettings();
     $("desktop-rows").hidden = false;
     form.elements.key.value = "";
-    form.elements.key.placeholder = s.hasKey ? "Guardada. Escribe otra para cambiarla" : "sk-ant-…";
+    form.elements.key.placeholder = s.hasKey ? "Guardada. Pega otra para cambiarla" : "Pega aquí tu clave";
     form.elements.login.checked = s.login;
     form.elements.background.checked = s.background;
     $("hotkey-note").textContent = s.hotkey ? `Atajo para hablarle desde cualquier programa: ${s.hotkey}` : "";
@@ -323,6 +323,8 @@ dialog.onclose = async () => {
   if (!busy) voice.sync();
   refresh();
   if (window.desktop) {
+    // Cada IA guarda la conversación a su manera: con otra clave se empieza de cero.
+    if (f.key.value.trim()) resetHistory();
     const { error } = await window.desktop.saveSettings({ key: f.key.value.trim(), login: f.login.checked, background: f.background.checked });
     f.key.value = "";
     if (error) addMessage("error", error);

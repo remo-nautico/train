@@ -3,7 +3,7 @@ productName: Jarvis
 artifactName: Jarvis-${os}-${arch}.${ext}
 publish: null
 directories: { output: dist }
-files: [server.js, prompt.js, "public/**", "desktop/*.{js,cjs}", "!desktop/get-models.js"]
+files: [server.js, gemini.js, prompt.js, "public/**", "desktop/*.{js,cjs}", "!desktop/get-models.js"]
 asarUnpack: ["node_modules/sherpa-onnx-*/**", "public/tray.png"]
 extraResources: [{ from: models, to: models }]
 electronLanguages: [es, en, en-US]

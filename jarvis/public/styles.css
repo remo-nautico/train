@@ -108,6 +108,7 @@ dialog input:not([type=checkbox],[type=range]),dialog select{background:var(--de
 dialog .check{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
 dialog input{accent-color:var(--accent)}
 dialog .check input{width:18px;height:18px;margin:3px 0 0;flex:none}
+.note a{color:var(--accent)}
 .note{margin:0;font-size:14px;color:var(--mut)}
 .row{display:flex;justify-content:flex-end;gap:10px}
 
