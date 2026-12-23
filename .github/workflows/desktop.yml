@@ -14,15 +14,8 @@ defaults:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, name: Windows, app: dist/win-unpacked/Jarvis.exe, file: "*.exe" }
-          - { os: macos-latest, name: macOS, app: dist/mac-arm64/Jarvis.app/Contents/MacOS/Jarvis, file: "*.dmg" }
-          - { os: ubuntu-latest, name: Linux, app: xvfb-run -a dist/linux-unpacked/jarvis --no-sandbox, file: "*.AppImage" }
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    name: Windows
+    runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -37,11 +30,11 @@ jobs:
       - name: Probar la app empaquetada
         run: |
           export JARVIS_SMOKE="$PWD/smoke.json" JARVIS_SMOKE_WAV="$PWD/test/jarvis.wav"
-          code=0; ${{ matrix.app }} || code=$?
+          code=0; dist/win-unpacked/Jarvis.exe || code=$?
           cat smoke.json
           exit $code
       - uses: actions/upload-artifact@v4
-        with: { name: "Jarvis-${{ matrix.name }}", path: "jarvis/dist/${{ matrix.file }}", if-no-files-found: error, compression-level: 0 }
+        with: { name: "Jarvis-Windows", path: "jarvis/dist/*.exe", if-no-files-found: error, compression-level: 0 }
 
   release:
     if: github.ref == 'refs/heads/main'
@@ -56,5 +49,5 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           tag="v$(node -p 'require("./package.json").version')"
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "Jarvis $tag" --target "$GITHUB_SHA" --notes "Descarga el archivo de tu sistema: .exe para Windows, .dmg para Mac con Apple Silicon, .AppImage para Linux. Instrucciones en jarvis/README.md."
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "Jarvis $tag" --target "$GITHUB_SHA" --notes "Descarga el .exe y ábrelo. Instrucciones en jarvis/README.md."
           gh release upload "$tag" out/* --clobber

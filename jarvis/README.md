@@ -14,13 +14,9 @@ Hay dos versiones con la misma interfaz:
 
 ## App de escritorio
 
-GitHub Actions («App de escritorio») genera los instaladores de Windows, macOS (Apple Silicon) y Linux. Los de `main` se publican en Releases; los de otras ramas quedan como artefactos de la ejecución.
+Para Windows de 64 bits. GitHub Actions («App de escritorio») genera el instalador: el de `main` se publica en Releases y el de otras ramas queda como artefacto de la ejecución.
 
-No están firmados con un certificado de pago, así que el sistema avisa la primera vez:
-
-- **Windows**: «Más información» y «Ejecutar de todas formas».
-- **macOS**: intenta abrirla y luego pulsa «Abrir igualmente» en Ajustes del Sistema, Privacidad y seguridad.
-- **Linux**: da permiso de ejecución al AppImage.
+No está firmado con un certificado de pago, así que Windows avisa la primera vez: pulsa «Más información» y «Ejecutar de todas formas».
 
 La clave de API se escribe en Ajustes y se guarda cifrada por el sistema.
 
@@ -30,7 +26,7 @@ Para desarrollarla:
 npm install
 npm run models   # descarga los modelos de voz (unos 490 MB)
 npm run app
-npm run dist     # instalador para tu sistema, en dist/
+npm run dist     # instalador, en dist/
 ```
 
 ## Versión web

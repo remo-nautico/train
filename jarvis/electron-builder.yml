@@ -9,12 +9,3 @@ extraResources: [{ from: models, to: models }]
 electronLanguages: [es, en, en-US]
 win: { target: nsis }
 nsis: { oneClick: true, perMachine: false }
-mac:
-  target: dmg
-  category: public.app-category.productivity
-  identity: "-" # firma local, sin cuenta de desarrollador de Apple
-  hardenedRuntime: false
-  extendInfo:
-    NSMicrophoneUsageDescription: Jarvis usa el micrófono para escucharte. El audio no sale de tu ordenador.
-    NSAppleEventsUsageDescription: Jarvis controla la música y el apagado cuando se lo pides.
-linux: { target: AppImage, category: Utility }
