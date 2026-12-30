@@ -1,0 +1,7 @@
+REMO - version 90 para probar en la PC
+
+1. Descomprimi el ZIP (clic derecho, Extraer todo).
+2. Abri index.html con Chrome o Edge.
+3. Entra con tu usuario de siempre (hace falta internet).
+
+OJO: usa los datos reales del club. Lo que cargues o borres se cambia de verdad.
